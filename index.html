@@ -28,7 +28,8 @@
       --amber-border: rgba(245, 158, 11, 0.35);
       --red: #ef4444;
       --red-dim: rgba(239, 68, 68, 0.14);
-      --blue: #3b82f6;
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -39,7 +40,7 @@
       user-select: none;
     }
 
-    input, textarea, select {
+    input, textarea, select, .chat-msg-text {
       user-select: text;
       -webkit-user-select: text;
     }
@@ -302,6 +303,12 @@
       color: #6ee7b7;
     }
 
+    .chip.indigo {
+      background: var(--indigo-dim);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+    }
+
     /* Buttons */
     .btn {
       width: 100%;
@@ -320,6 +327,11 @@
 
     .btn:active {
       transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      pointer-events: none;
     }
 
     .btn-primary {
@@ -570,7 +582,204 @@
       color: var(--emerald);
     }
 
-    /* Bottom Navigation */
+    /* AI Chat Tab */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 175px - var(--safe-top) - var(--safe-bottom));
+    }
+
+    .chat-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .quick-prompts::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-chip {
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chip:active {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .chat-messages {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 70px;
+    }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 11px 13px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.48;
+      word-wrap: break-word;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--emerald);
+      color: #032217;
+      font-weight: 600;
+      border-bottom-right-radius: 5px;
+    }
+
+    .chat-bubble.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 5px;
+    }
+
+    .chat-bubble.ai p {
+      margin: 0 0 8px;
+    }
+
+    .chat-bubble.ai p:last-child {
+      margin-bottom: 0;
+    }
+
+    .chat-bubble.ai ul, .chat-bubble.ai ol {
+      margin: 4px 0 8px;
+      padding-left: 18px;
+    }
+
+    .chat-bubble.ai li {
+      margin-bottom: 3px;
+    }
+
+    .chat-load-btn {
+      margin-top: 10px;
+      width: 100%;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .chat-load-btn:active {
+      background: var(--emerald);
+      color: #032217;
+    }
+
+    .chat-input-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(64px + var(--safe-bottom));
+      z-index: 35;
+      padding: 8px 14px;
+      background: rgba(8, 12, 20, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(34, 48, 71, 0.6);
+    }
+
+    .chat-input-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-textarea {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      resize: none;
+      max-height: 96px;
+      outline: none;
+      line-height: 1.35;
+    }
+
+    .chat-textarea:focus {
+      border-color: var(--emerald);
+    }
+
+    .chat-send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: none;
+      background: var(--emerald);
+      color: #032217;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-send-btn:disabled {
+      opacity: 0.45;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Bottom Navigation (4 tabs) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -581,15 +790,15 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      padding: 8px 14px calc(var(--safe-bottom) + 8px);
+      padding: 7px 10px calc(var(--safe-bottom) + 7px);
     }
 
     .bottom-nav-inner {
       max-width: 520px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
     }
 
     .nav-item {
@@ -597,12 +806,12 @@
       background: transparent;
       color: var(--muted);
       border-radius: 12px;
-      padding: 7px 6px;
+      padding: 6px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 650;
       cursor: pointer;
     }
@@ -806,7 +1015,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       color: #a7f3d0;
-      max-height: 150px;
+      max-height: 180px;
       overflow: auto;
       white-space: pre;
       margin-top: 8px;
@@ -905,10 +1114,41 @@
       </div>
     </main>
 
-    <!-- TAB 2: HISTORY -->
+    <!-- TAB 2: AI COACH -->
+    <main id="tab-chat" class="hidden">
+      <div class="chat-container">
+        <div class="chat-topbar">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="chip indigo">✦ AI Kouč</span>
+            <span class="chip" id="chatSheetBadge">Živý Sheet</span>
+          </div>
+          <button class="link-btn" id="clearChatBtn">Vymazať chat</button>
+        </div>
+
+        <div class="quick-prompts" id="quickPrompts">
+          <button class="quick-chip" data-q="Navrhni mi dnešný tréning na základe posledných záznamov zo Sheetu.">⚡ Dnešný tréning</button>
+          <button class="quick-chip" data-q="Cítim ramená, uprav mi dnešný tréning na šetrnú verziu a priprav ho na načítanie.">🛡 Šetriť ramená</button>
+          <button class="quick-chip" data-q="Mám len 30 minút, priprav expresný tréning na načítanie do appky.">⏱ 30 min expres</button>
+          <button class="quick-chip" data-q="Zhodnoť môj progres za posledné 3 tréningy v Sheete a kde pridať váhu.">📈 Analýza progresu</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+      </div>
+
+      <div class="chat-input-bar">
+        <div class="chat-input-inner">
+          <textarea class="chat-textarea" id="chatInput" rows="1" placeholder="Napíš AI koučovi (vidí tvoj živý Sheet)..."></textarea>
+          <button class="chat-send-btn" id="chatSendBtn" aria-label="Odoslať">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: HISTORY -->
     <main id="tab-history" class="hidden"></main>
 
-    <!-- TAB 3: PROGRESS -->
+    <!-- TAB 4: PROGRESS -->
     <main id="tab-progress" class="hidden"></main>
   </div>
 
@@ -916,15 +1156,19 @@
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button class="nav-item active" data-tab="workout">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/></svg>
         Tréning
       </button>
+      <button class="nav-item" data-tab="chat">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        AI Kouč
+      </button>
       <button class="nav-item" data-tab="history">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         História
       </button>
       <button class="nav-item" data-tab="progress">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
         Progres
       </button>
     </div>
@@ -998,16 +1242,16 @@
     </div>
   </div>
 
-  <!-- MODAL: Settings (Google Sheet Apps Script) -->
+  <!-- MODAL: Settings (Google Sheet + AI Apps Script) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 class="modal-title">Google Sheet prepojenie</h3>
+        <h3 class="modal-title">Google Sheet & AI prepojenie</h3>
         <button class="icon-btn bordered" data-close="settingsModal">✕</button>
       </div>
 
       <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Vlož Web App URL z tvojho Google Apps Scriptu (končí na <code>/exec</code>). Každý dokončený tréning sa potom automaticky zapíše do hárku <strong>Tréningy</strong>.
+        Vlož Web App URL z tvojho Google Apps Scriptu (končí na <code>/exec</code>). Slúži na automatický zápis tréningov aj na bezpečný <strong>AI Kouč chat</strong> nad živým Sheetom (API kľúč zostáva len v Apps Scripte).
       </p>
 
       <label class="field-label">Apps Script Web App URL</label>
@@ -1020,7 +1264,7 @@
       <div id="connStatusBox" style="margin-top:10px; font-size:12.5px; color:var(--muted);"></div>
 
       <details style="margin-top:16px;">
-        <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:var(--emerald);">Zobraziť Google Apps Script kód</summary>
+        <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:var(--emerald);">Zobraziť aktualizovaný Apps Script kód (Sheet + AI)</summary>
         <div class="code-box" id="appsScriptPreview"></div>
         <button class="btn btn-secondary btn-sm" id="copyScriptBtn" style="margin-top:8px;">Kopírovať kód</button>
       </details>
@@ -1037,7 +1281,6 @@
     (function () {
       'use strict';
 
-      // Safe localStorage wrapper
       const store = {
         get(key, fallback) {
           try {
@@ -1057,29 +1300,118 @@
       const KEYS = {
         WORKOUT: 'igainz_active_workout_v2',
         HISTORY: 'igainz_history_v2',
-        SCRIPT_URL: 'igainz_sheet_url_v2'
+        SCRIPT_URL: 'igainz_sheet_url_v2',
+        CHAT: 'igainz_chat_v1'
       };
 
       const APPS_SCRIPT_CODE = [
+        '// Vlož svoj Gemini API kľúč z aistudio.google.com/apikey',
+        '// (alebo ho ulož v Nastaveniach projektu -> Vlastnosti skriptu ako GEMINI_API_KEY)',
+        'var FALLBACK_API_KEY = "SEM_VLOZ_GEMINI_API_KLUC";',
+        '',
+        'function doGet() {',
+        '  return jsonOut({ status: "ok", service: "iGainz Sheet + AI" });',
+        '}',
+        '',
         'function doPost(e) {',
-        '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
-        '  var sheet = ss.getSheetByName("Tréningy") || ss.getSheets()[0];',
-        '  var data = JSON.parse(e.postData.contents);',
-        '  if (data.action === "test") {',
-        '    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);',
+        '  try {',
+        '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
+        '    var sheet = ss.getSheetByName("Tréningy") || ss.getSheets()[0];',
+        '    var data = JSON.parse(e.postData.contents);',
+        '',
+        '    if (data.action === "test") {',
+        '      var key = getApiKey();',
+        '      return jsonOut({',
+        '        status: "ok",',
+        '        rowsCount: Math.max(0, sheet.getLastRow() - 1),',
+        '        aiReady: Boolean(key && key !== "SEM_VLOZ_GEMINI_API_KLUC")',
+        '      });',
+        '    }',
+        '',
+        '    if (data.action === "chat") {',
+        '      return handleAiChat(sheet, data);',
+        '    }',
+        '',
+        '    // Zápis tréningu',
+        '    if (data.rows && data.rows.length) {',
+        '      data.rows.forEach(function(r) { sheet.appendRow(r); });',
+        '    } else if (data.exercises && data.exercises.length) {',
+        '      data.exercises.forEach(function(ex) {',
+        '        sheet.appendRow([data.date, data.day, data.workout, ex.name, ex.plan, ex.weight, ex.reps, ex.intensity, ex.note]);',
+        '      });',
+        '    }',
+        '    return jsonOut({ status: "saved" });',
+        '  } catch (err) {',
+        '    return jsonOut({ status: "error", message: String(err) });',
         '  }',
-        '  if (data.rows && data.rows.length) {',
-        '    data.rows.forEach(function(r) { sheet.appendRow(r); });',
-        '  } else if (data.exercises && data.exercises.length) {',
-        '    data.exercises.forEach(function(ex) {',
-        '      sheet.appendRow([data.date, data.day, data.workout, ex.name, ex.plan, ex.weight, ex.reps, ex.intensity, ex.note]);',
-        '    });',
+        '}',
+        '',
+        'function getApiKey() {',
+        '  var prop = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");',
+        '  return (prop && prop.trim()) ? prop.trim() : FALLBACK_API_KEY;',
+        '}',
+        '',
+        'function handleAiChat(sheet, data) {',
+        '  var apiKey = getApiKey();',
+        '  if (!apiKey || apiKey === "SEM_VLOZ_GEMINI_API_KLUC") {',
+        '    return jsonOut({ status: "error", message: "V Apps Scripte chýba GEMINI_API_KEY." });',
         '  }',
-        '  return ContentService.createTextOutput(JSON.stringify({ status: "saved" })).setMimeType(ContentService.MimeType.JSON);',
+        '',
+        '  // Načítaj posledných 70 riadkov zo živého Sheetu',
+        '  var lastRow = sheet.getLastRow();',
+        '  var startRow = Math.max(2, lastRow - 69);',
+        '  var numRows = Math.max(0, lastRow - startRow + 1);',
+        '  var recentText = "";',
+        '  if (numRows > 0) {',
+        '    var vals = sheet.getRange(startRow, 1, numRows, 9).getDisplayValues();',
+        '    recentText = vals.map(function(r) { return r.join(" | "); }).join("\\n");',
+        '  }',
+        '',
+        '  var systemText = [',
+        '    "Si osobný fitness tréner v mobilnej appke iGainz. Odpovedaj po slovensky, stručne, vecne a priamo (používateľ je v posilňovni na mobile).",',
+        '    "Vždy rešpektuj bolesť ramien a kolena podľa poznámok v denníku.",',
+        '    "AK používateľ požiada o vygenerovanie alebo úpravu tréningu, pridaj na koniec odpovede platný JSON blok v presnom tvare:",',
+        '    "```workout_json",',
+        '    "{\\"title\\":\\"Názov tréningu\\",\\"intensity\\":\\"RIR 2–3\\",\\"badges\\":[\\"Šetrenie ramien\\"],\\"exercises\\":[{\\"name\\":\\"Leg press\\",\\"muscle\\":\\"NOHY\\",\\"sets\\":3,\\"reps\\":12,\\"weight\\":100,\\"rir\\":\\"RIR 2\\",\\"note\\":\\"Sleduj koleno\\"}]}",',
+        '    "```",',
+        '    "Aktuálny tréning v appke: " + JSON.stringify(data.currentWorkout || {}),',
+        '    "Posledné záznamy zo živého Google Sheetu (Dátum | Deň | Tréning | Cvik | Plán | Váha | Opak. | Intenzita | Poznámka):\\n" + recentText',
+        '  ].join("\\n\\n");',
+        '',
+        '  var contents = [];',
+        '  var historyMsgs = (data.history || []).slice(-8);',
+        '  historyMsgs.forEach(function(m) {',
+        '    contents.push({ role: m.role === "user" ? "user" : "model", parts: [{ text: String(m.text || "") }] });',
+        '  });',
+        '  contents.push({ role: "user", parts: [{ text: String(data.message || "") }] });',
+        '',
+        '  var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);',
+        '  var res = UrlFetchApp.fetch(url, {',
+        '    method: "post",',
+        '    contentType: "application/json",',
+        '    muteHttpExceptions: true,',
+        '    payload: JSON.stringify({',
+        '      systemInstruction: { parts: [{ text: systemText }] },',
+        '      contents: contents,',
+        '      generationConfig: { temperature: 0.5, maxOutputTokens: 1200 }',
+        '    })',
+        '  });',
+        '',
+        '  var body = JSON.parse(res.getContentText());',
+        '  if (res.getResponseCode() >= 400 || body.error) {',
+        '    return jsonOut({ status: "error", message: (body.error && body.error.message) ? body.error.message : "Gemini API chyba " + res.getResponseCode() });',
+        '  }',
+        '  var reply = body.candidates && body.candidates[0] && body.candidates[0].content && body.candidates[0].content.parts',
+        '    ? body.candidates[0].content.parts.map(function(p) { return p.text || ""; }).join("")',
+        '    : "Nepodarilo sa získať odpoveď.";',
+        '  return jsonOut({ status: "ok", reply: reply, rowsRead: numRows });',
+        '}',
+        '',
+        'function jsonOut(obj) {',
+        '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
         '}'
       ].join('\n');
 
-      // Real exercise library from user's Google Sheet
       const EXERCISE_LIBRARY = [
         { id: 'leg_press', name: 'Leg press', muscle: 'NOHY', lastWeight: 117, lastInfo: '18.12.: 117 kg × 12/12/12', step: 5, shoulderRisk: false, kneeNote: 'Sleduj koleno' },
         { id: 'leg_curl', name: 'Leg curl', muscle: 'NOHY', lastWeight: 50, lastInfo: '14.12.: 50 kg × 13/13/13', step: 2.5, shoulderRisk: false },
@@ -1097,7 +1429,6 @@
         { id: 'triceps_press', name: 'Triceps press stroj', muscle: 'RUKY', lastWeight: 68, lastInfo: '9.12.: 68 kg × 12/12', step: 2.5, shoulderRisk: false }
       ];
 
-      // Historical progress points from real Google Sheet
       const BASE_PROGRESS = {
         'Incline dumbbell press': [
           { d: '24.8', w: 14 }, { d: '7.9', w: 18 }, { d: '23.9', w: 22 }, { d: '2.10', w: 24 },
@@ -1193,10 +1524,10 @@
       function getTodayFormatted() {
         const now = new Date();
         const days = ['Nedeľa', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota'];
-        const d = now.getDate();
-        const m = now.getMonth() + 1;
-        const y = now.getFullYear();
-        return { day: days[now.getDay()], date: d + '.' + m + '.' + y };
+        return {
+          day: days[now.getDay()],
+          date: now.getDate() + '.' + (now.getMonth() + 1) + '.' + now.getFullYear()
+        };
       }
 
       function makeSets(count, weight, reps) {
@@ -1232,8 +1563,15 @@
       let workout = store.get(KEYS.WORKOUT, null) || createDefaultWorkout();
       let history = store.get(KEYS.HISTORY, DEFAULT_HISTORY);
       let scriptUrl = store.get(KEYS.SCRIPT_URL, '');
+      let chatMessages = store.get(KEYS.CHAT, [
+        {
+          role: 'ai',
+          text: 'Čau! Som tvoj AI kouč napojený na tvoj živý Google Sheet. Pýtaj sa na zámeny cvikov, váhy alebo si nechaj rovno vygenerovať dnešný tréning.'
+        }
+      ]);
+      let chatBusy = false;
       let selectedFocus = 'light_shoulders';
-      let swapTargetIndex = null; // null = add new exercise, number = swap at index
+      let swapTargetIndex = null;
       let selectedProgressEx = 'Incline dumbbell press';
 
       // Timer state
@@ -1247,23 +1585,36 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
       function saveWorkoutState() {
         store.set(KEYS.WORKOUT, workout);
       }
 
+      function saveChatState() {
+        store.set(KEYS.CHAT, chatMessages.slice(-30));
+      }
+
       function updateConnIndicator() {
         const dot = document.getElementById('connDot');
+        const badge = document.getElementById('chatSheetBadge');
         if (scriptUrl && scriptUrl.startsWith('https://')) {
           dot.classList.add('connected');
+          if (badge) {
+            badge.textContent = '✓ Živý Sheet';
+            badge.className = 'chip emerald';
+          }
         } else {
           dot.classList.remove('connected');
+          if (badge) {
+            badge.textContent = '⚠ Nepripojené';
+            badge.className = 'chip amber';
+          }
         }
       }
 
-      // Timer logic
+      // Timer
       function renderTimer() {
         const m = Math.floor(timerRemaining / 60);
         const s = timerRemaining % 60;
@@ -1315,7 +1666,7 @@
         renderTimer();
       }
 
-      // Render progress bar
+      // Progress bar
       function renderProgressBar() {
         let total = 0, done = 0;
         workout.exercises.forEach(ex => {
@@ -1336,13 +1687,13 @@
       function renderWorkout() {
         renderProgressBar();
         const headerCard = document.getElementById('workoutHeaderCard');
-        const badgesHtml = (workout.badges || []).map(b => '<span class="chip amber">⚠ ' + b + '</span>').join('');
+        const badgesHtml = (workout.badges || []).map(b => '<span class="chip amber">⚠ ' + escapeHtml(b) + '</span>').join('');
         headerCard.innerHTML =
-          '<div class="workout-date">📅 ' + workout.day + ' ' + workout.date + '</div>' +
-          '<h1 class="workout-title">' + workout.title + '</h1>' +
+          '<div class="workout-date">📅 ' + escapeHtml(workout.day + ' ' + workout.date) + '</div>' +
+          '<h1 class="workout-title">' + escapeHtml(workout.title) + '</h1>' +
           '<div class="chip-row">' +
             badgesHtml +
-            '<span class="chip">' + workout.intensity + '</span>' +
+            '<span class="chip">' + escapeHtml(workout.intensity) + '</span>' +
           '</div>' +
           '<button class="btn btn-primary" id="openGenBtn">+ Nový tréning</button>';
 
@@ -1355,7 +1706,7 @@
           const card = document.createElement('section');
           card.className = 'card';
 
-          const noteHtml = ex.note ? '<div class="ex-note">⚠ ' + ex.note + '</div>' : '';
+          const noteHtml = ex.note ? '<div class="ex-note">⚠ ' + escapeHtml(ex.note) + '</div>' : '';
 
           let setsHtml = '';
           ex.sets.forEach((s, sIdx) => {
@@ -1383,11 +1734,11 @@
               '<div class="ex-title-wrap">' +
                 '<div class="ex-top-line">' +
                   '<span class="ex-num">' + (exIdx + 1) + '</span>' +
-                  '<span class="ex-name">' + ex.name + '</span>' +
-                  '<span class="muscle-tag">' + ex.muscle + '</span>' +
+                  '<span class="ex-name">' + escapeHtml(ex.name) + '</span>' +
+                  '<span class="muscle-tag">' + escapeHtml(ex.muscle || 'CVIK') + '</span>' +
                 '</div>' +
-                '<div class="ex-plan">' + ex.sets.length + '×' + (ex.sets[0] ? ex.sets[0].reps : 12) + ' · ' + ex.targetWeight + ' kg · ' + ex.rir + '</div>' +
-                '<div class="ex-last">' + (ex.lastInfo || '') + '</div>' +
+                '<div class="ex-plan">' + ex.sets.length + '×' + (ex.sets[0] ? ex.sets[0].reps : 12) + ' · ' + ex.targetWeight + ' kg · ' + escapeHtml(ex.rir || 'RIR 2') + '</div>' +
+                (ex.lastInfo ? '<div class="ex-last">' + escapeHtml(ex.lastInfo) + '</div>' : '') +
                 noteHtml +
               '</div>' +
               '<div class="ex-actions">' +
@@ -1410,7 +1761,15 @@
         });
       }
 
-      // Event delegation for exercise list
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Exercise list events
       document.getElementById('exerciseList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-act]');
         if (!btn) return;
@@ -1471,10 +1830,10 @@
           btn.className = 'swap-item';
           btn.innerHTML =
             '<div>' +
-              '<strong style="display:block; font-size:14px;">' + item.name + '</strong>' +
-              '<span style="font-size:11.5px; color:var(--muted);">' + item.lastInfo + '</span>' +
+              '<strong style="display:block; font-size:14px;">' + escapeHtml(item.name) + '</strong>' +
+              '<span style="font-size:11.5px; color:var(--muted);">' + escapeHtml(item.lastInfo) + '</span>' +
             '</div>' +
-            '<span class="muscle-tag">' + item.muscle + '</span>';
+            '<span class="muscle-tag">' + escapeHtml(item.muscle) + '</span>';
           btn.onclick = () => {
             const newEx = {
               id: item.id,
@@ -1509,7 +1868,7 @@
         openSwapModal('Pridať cvik do tréningu');
       };
 
-      // Workout Generator
+      // Local Generator
       document.getElementById('focusOptions').addEventListener('click', (e) => {
         const card = e.target.closest('.option-card');
         if (!card) return;
@@ -1592,6 +1951,193 @@
         showToast('Nový tréning vygenerovaný');
       };
 
+      // AI Chat helpers
+      function parseAiWorkout(text) {
+        const match = text.match(/```workout_json\s*([\s\S]*?)```/i);
+        if (!match) return { cleanText: text, workoutData: null };
+        const cleanText = text.replace(match[0], '').trim();
+        try {
+          const parsed = JSON.parse(match[1].trim());
+          if (parsed && Array.isArray(parsed.exercises) && parsed.exercises.length) {
+            return { cleanText: cleanText || 'Tréning je pripravený na načítanie:', workoutData: parsed };
+          }
+        } catch (e) {}
+        return { cleanText: text, workoutData: null };
+      }
+
+      function formatChatHtml(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        const lines = html.split('\n');
+        let out = '';
+        let inList = false;
+        lines.forEach(line => {
+          const trimmed = line.trim();
+          if (/^[-*•]\s+/.test(trimmed)) {
+            if (!inList) { out += '<ul>'; inList = true; }
+            out += '<li>' + trimmed.replace(/^[-*•]\s+/, '') + '</li>';
+          } else {
+            if (inList) { out += '</ul>'; inList = false; }
+            if (trimmed) out += '<p>' + trimmed + '</p>';
+          }
+        });
+        if (inList) out += '</ul>';
+        return out || '<p></p>';
+      }
+
+      function applyAiWorkout(wData) {
+        const t = getTodayFormatted();
+        workout = {
+          date: t.date,
+          day: t.day,
+          title: wData.title || 'AI Tréning na mieru',
+          badges: Array.isArray(wData.badges) ? wData.badges : [],
+          intensity: wData.intensity || 'RIR 2–3',
+          exercises: wData.exercises.map((ex, idx) => {
+            const lib = EXERCISE_LIBRARY.find(x => x.name.toLowerCase() === String(ex.name || '').toLowerCase());
+            const setsCount = Math.max(1, Math.min(6, parseInt(ex.sets, 10) || 3));
+            const repsNum = Math.max(1, Math.min(50, parseInt(ex.reps, 10) || 12));
+            const wNum = parseFloat(String(ex.weight || 0).replace(',', '.')) || (lib ? lib.lastWeight : 20);
+            return {
+              id: lib ? lib.id : ('ai_' + idx + '_' + Date.now()),
+              name: ex.name || 'Cvik ' + (idx + 1),
+              muscle: (ex.muscle || (lib ? lib.muscle : 'CVIK')).toUpperCase(),
+              plan: setsCount + '×' + repsNum,
+              targetWeight: wNum,
+              rir: ex.rir || 'RIR 2',
+              lastInfo: lib ? ('Naposledy ' + lib.lastInfo) : 'Navrhnuté AI koučom',
+              note: ex.note || '',
+              step: lib ? lib.step : 2.5,
+              sets: makeSets(setsCount, wNum, repsNum)
+            };
+          })
+        };
+        saveWorkoutState();
+        renderWorkout();
+        switchTab('workout');
+        showToast('AI tréning načítaný do dnešného plánu!');
+      }
+
+      function renderChat() {
+        updateConnIndicator();
+        const wrap = document.getElementById('chatMessages');
+        wrap.innerHTML = '';
+
+        chatMessages.forEach((m, idx) => {
+          const div = document.createElement('div');
+          div.className = 'chat-bubble ' + (m.role === 'user' ? 'user' : 'ai');
+          if (m.role === 'user') {
+            div.innerHTML = '<div class="chat-msg-text">' + escapeHtml(m.text) + '</div>';
+          } else {
+            const parsed = parseAiWorkout(m.text);
+            div.innerHTML = '<div class="chat-msg-text">' + formatChatHtml(parsed.cleanText) + '</div>';
+            if (parsed.workoutData) {
+              const btn = document.createElement('button');
+              btn.className = 'chat-load-btn';
+              btn.innerHTML = '⚡ Načítať do dnešného tréningu (' + parsed.workoutData.exercises.length + ' cvikov)';
+              btn.onclick = () => applyAiWorkout(parsed.workoutData);
+              div.appendChild(btn);
+            }
+          }
+          wrap.appendChild(div);
+        });
+
+        if (chatBusy) {
+          const loader = document.createElement('div');
+          loader.className = 'chat-bubble ai';
+          loader.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+          wrap.appendChild(loader);
+        }
+
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      }
+
+      async function sendChatMessage(text) {
+        const msg = (text || '').trim();
+        if (!msg || chatBusy) return;
+
+        if (!scriptUrl || !scriptUrl.startsWith('https://script.google.com/')) {
+          openModal('settingsModal');
+          showToast('Najprv vlož svoju Apps Script URL v Nastaveniach');
+          return;
+        }
+
+        chatMessages.push({ role: 'user', text: msg });
+        saveChatState();
+        chatBusy = true;
+        document.getElementById('chatInput').value = '';
+        document.getElementById('chatSendBtn').disabled = true;
+        renderChat();
+
+        try {
+          const res = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'chat',
+              message: msg,
+              history: chatMessages.slice(0, -1).slice(-8),
+              currentWorkout: {
+                date: workout.date,
+                title: workout.title,
+                intensity: workout.intensity,
+                exercises: workout.exercises.map(e => ({
+                  name: e.name,
+                  sets: e.sets.length,
+                  targetWeight: e.targetWeight,
+                  doneSets: e.sets.filter(s => s.done).length
+                }))
+              }
+            })
+          });
+          const data = await res.json();
+          if (data.status === 'ok' && data.reply) {
+            chatMessages.push({ role: 'ai', text: data.reply });
+          } else {
+            chatMessages.push({
+              role: 'ai',
+              text: '⚠️ Chyba: ' + (data.message || 'Skontroluj, či si nasadil novú verziu Apps Scriptu a vložil GEMINI_API_KEY.')
+            });
+          }
+        } catch (err) {
+          chatMessages.push({
+            role: 'ai',
+            text: '⚠️ Nepodarilo sa spojiť s Apps Scriptom. Over v Nastaveniach URL a či je nasadenie nastavené na „Ktokoľvek“.'
+          });
+        } finally {
+          chatBusy = false;
+          document.getElementById('chatSendBtn').disabled = false;
+          saveChatState();
+          renderChat();
+        }
+      }
+
+      document.getElementById('chatSendBtn').onclick = () => {
+        sendChatMessage(document.getElementById('chatInput').value);
+      };
+
+      document.getElementById('chatInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage(e.target.value);
+        }
+      });
+
+      document.getElementById('quickPrompts').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-q]');
+        if (!chip) return;
+        sendChatMessage(chip.dataset.q);
+      });
+
+      document.getElementById('clearChatBtn').onclick = () => {
+        chatMessages = [{
+          role: 'ai',
+          text: 'Chat vyčistený. Stále vidím tvoj živý Google Sheet — s čím ti dnes pomôžem?'
+        }];
+        saveChatState();
+        renderChat();
+      };
+
       // Google Sheet Sync
       async function pushToSheet(entry) {
         if (!scriptUrl || !scriptUrl.startsWith('https://')) return false;
@@ -1615,15 +2161,25 @@
           rows: rows
         };
         try {
-          await fetch(scriptUrl, {
+          const res = await fetch(scriptUrl, {
             method: 'POST',
-            mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-          return true;
+          const data = await res.json();
+          return data && data.status === 'saved';
         } catch (err) {
-          return false;
+          try {
+            await fetch(scriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            return true;
+          } catch (e2) {
+            return false;
+          }
         }
       }
 
@@ -1678,7 +2234,7 @@
         switchTab('history');
       };
 
-      // Render History Tab
+      // History Tab
       function renderHistory() {
         const wrap = document.getElementById('tab-history');
         if (!history.length) {
@@ -1691,8 +2247,8 @@
           card.className = 'card';
           const exRows = h.exercises.map(ex =>
             '<div class="history-ex">' +
-              '<span><strong>' + ex.name + '</strong></span>' +
-              '<span style="color:var(--muted); text-align:right;">' + ex.weight + ' · ' + ex.reps + '</span>' +
+              '<span><strong>' + escapeHtml(ex.name) + '</strong></span>' +
+              '<span style="color:var(--muted); text-align:right;">' + escapeHtml(ex.weight + ' · ' + ex.reps) + '</span>' +
             '</div>'
           ).join('');
 
@@ -1702,10 +2258,10 @@
 
           card.innerHTML =
             '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
-              '<div class="workout-date" style="margin:0;">📅 ' + h.day + ' ' + h.date + '</div>' +
+              '<div class="workout-date" style="margin:0;">📅 ' + escapeHtml(h.day + ' ' + h.date) + '</div>' +
               syncChip +
             '</div>' +
-            '<h2 style="font-size:16.5px; font-weight:800; margin:4px 0 10px;">' + h.title + '</h2>' +
+            '<h2 style="font-size:16.5px; font-weight:800; margin:4px 0 10px;">' + escapeHtml(h.title) + '</h2>' +
             '<div>' + exRows + '</div>' +
             '<div style="display:flex; gap:8px; margin-top:12px;">' +
               '<button class="btn btn-secondary btn-sm" data-hact="copy" data-idx="' + idx + '">Kopírovať do Sheetu</button>' +
@@ -1748,10 +2304,9 @@
         }
       });
 
-      // Render Progress Tab (pure responsive SVG)
+      // Progress Tab
       function getSeriesForExercise(exName) {
         const pts = (BASE_PROGRESS[exName] || []).slice();
-        // Append any new logged entries from history
         const logged = history
           .filter(h => !h.id.startsWith('h_'))
           .slice()
@@ -1779,7 +2334,6 @@
         const firstW = weights.length ? weights[0] : 0;
         const diff = Math.round((lastW - firstW) * 10) / 10;
 
-        // Build SVG
         const W = 340, H = 170, padL = 34, padR = 16, padT = 18, padB = 26;
         const minVal = Math.min(...weights) * 0.9;
         const maxVal = Math.max(...weights) * 1.06 || 10;
@@ -1804,7 +2358,7 @@
         ).join('');
 
         const optsHtml = names.map(n =>
-          '<option value="' + n + '"' + (n === selectedProgressEx ? ' selected' : '') + '>' + n + '</option>'
+          '<option value="' + escapeHtml(n) + '"' + (n === selectedProgressEx ? ' selected' : '') + '>' + escapeHtml(n) + '</option>'
         ).join('');
 
         wrap.innerHTML =
@@ -1840,12 +2394,14 @@
       function switchTab(tab) {
         activeTab = tab;
         document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
+        document.getElementById('tab-chat').classList.toggle('hidden', tab !== 'chat');
         document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
         document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
         document.getElementById('progressBarWrap').classList.toggle('hidden', tab !== 'workout');
         document.querySelectorAll('.nav-item').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === tab);
         });
+        if (tab === 'chat') renderChat();
         if (tab === 'history') renderHistory();
         if (tab === 'progress') renderProgress();
       }
@@ -1890,25 +2446,32 @@
         scriptUrl = val;
         store.set(KEYS.SCRIPT_URL, scriptUrl);
         updateConnIndicator();
-        document.getElementById('connStatusBox').textContent = 'Testujem pripojenie...';
+        document.getElementById('connStatusBox').textContent = 'Testujem pripojenie (Sheet + AI)...';
         try {
-          await fetch(scriptUrl, {
+          const res = await fetch(scriptUrl, {
             method: 'POST',
-            mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'test' })
           });
-          document.getElementById('connStatusBox').textContent = '✓ URL uložená a test odoslaný. Pripravené na auto-zápis!';
-          showToast('Google Sheet pripojený!');
+          const data = await res.json();
+          if (data && data.status === 'ok') {
+            const aiMsg = data.aiReady ? 'AI Kouč pripravený ✓' : 'AI kľúč ešte chýba v Apps Scripte';
+            const rowsMsg = data.rowsCount !== undefined ? (' (' + data.rowsCount + ' záznamov v Sheete)') : '';
+            document.getElementById('connStatusBox').textContent = '✓ Pripojené' + rowsMsg + ' · ' + aiMsg;
+            showToast('Sheet pripojený! ' + aiMsg);
+          } else {
+            document.getElementById('connStatusBox').textContent = '⚠ Spojenie prebehlo, ale odpoveď je neočakávaná.';
+          }
         } catch (err) {
-          document.getElementById('connStatusBox').textContent = '⚠ URL uložená, ale test narazil na sieťovú chybu.';
+          document.getElementById('connStatusBox').textContent = '✓ URL uložená. Ak AI chat nepôjde, skontroluj nové nasadenie Apps Scriptu (prístup: Ktokoľvek).';
+          showToast('URL uložená');
         }
       };
 
       document.getElementById('copyScriptBtn').onclick = async () => {
         try {
           await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
-          showToast('Apps Script kód skopírovaný');
+          showToast('Nový Apps Script kód skopírovaný');
         } catch (e) {
           showToast('Nepodarilo sa skopírovať');
         }
