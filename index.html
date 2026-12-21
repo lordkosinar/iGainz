@@ -358,6 +358,31 @@
       border-radius: 10px;
     }
 
+    /* Sync bar for History & Progress */
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+
+    .sync-meta {
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .sync-meta strong {
+      color: var(--text);
+      display: block;
+      font-size: 12.5px;
+    }
+
     /* Exercise card */
     .ex-header {
       display: flex;
@@ -660,22 +685,10 @@
       border-bottom-left-radius: 5px;
     }
 
-    .chat-bubble.ai p {
-      margin: 0 0 8px;
-    }
-
-    .chat-bubble.ai p:last-child {
-      margin-bottom: 0;
-    }
-
-    .chat-bubble.ai ul, .chat-bubble.ai ol {
-      margin: 4px 0 8px;
-      padding-left: 18px;
-    }
-
-    .chat-bubble.ai li {
-      margin-bottom: 3px;
-    }
+    .chat-bubble.ai p { margin: 0 0 8px; }
+    .chat-bubble.ai p:last-child { margin-bottom: 0; }
+    .chat-bubble.ai ul, .chat-bubble.ai ol { margin: 4px 0 8px; padding-left: 18px; }
+    .chat-bubble.ai li { margin-bottom: 3px; }
 
     .chat-load-btn {
       margin-top: 10px;
@@ -735,9 +748,7 @@
       line-height: 1.35;
     }
 
-    .chat-textarea:focus {
-      border-color: var(--emerald);
-    }
+    .chat-textarea:focus { border-color: var(--emerald); }
 
     .chat-send-btn {
       width: 42px;
@@ -753,9 +764,7 @@
       flex-shrink: 0;
     }
 
-    .chat-send-btn:disabled {
-      opacity: 0.45;
-    }
+    .chat-send-btn:disabled { opacity: 0.45; }
 
     .typing-dots {
       display: inline-flex;
@@ -779,7 +788,7 @@
       40% { transform: scale(1); opacity: 1; }
     }
 
-    /* Bottom Navigation (4 tabs) */
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -835,9 +844,7 @@
       padding: 12px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
@@ -885,9 +892,7 @@
       outline: none;
     }
 
-    .text-input:focus, .select-input:focus {
-      border-color: var(--emerald);
-    }
+    .text-input:focus, .select-input:focus { border-color: var(--emerald); }
 
     .toggle-row {
       display: flex;
@@ -901,11 +906,7 @@
       cursor: pointer;
     }
 
-    .toggle-row input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--emerald);
-    }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--emerald); }
 
     .option-grid {
       display: grid;
@@ -928,16 +929,8 @@
       border-color: var(--emerald);
     }
 
-    .option-card strong {
-      display: block;
-      font-size: 13.5px;
-      margin-bottom: 2px;
-    }
-
-    .option-card span {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
+    .option-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .option-card span { font-size: 11.5px; color: var(--muted); }
 
     .swap-item {
       width: 100%;
@@ -954,9 +947,7 @@
       text-align: left;
     }
 
-    .swap-item:active {
-      border-color: var(--emerald);
-    }
+    .swap-item:active { border-color: var(--emerald); }
 
     /* History & Progress */
     .history-ex {
@@ -968,9 +959,7 @@
       font-size: 13px;
     }
 
-    .history-ex:last-child {
-      border-bottom: none;
-    }
+    .history-ex:last-child { border-bottom: none; }
 
     .stat-grid {
       display: grid;
@@ -1251,7 +1240,7 @@
       </div>
 
       <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Vlož Web App URL z tvojho Google Apps Scriptu (končí na <code>/exec</code>). Slúži na automatický zápis tréningov aj na bezpečný <strong>AI Kouč chat</strong> nad živým Sheetom (API kľúč zostáva len v Apps Scripte).
+        Vlož Web App URL z tvojho Google Apps Scriptu (končí na <code>/exec</code>). Slúži na obojsmernú synchronizáciu (zápis aj čítanie histórie a grafov) a na <strong>AI Kouč chat</strong>.
       </p>
 
       <label class="field-label">Apps Script Web App URL</label>
@@ -1264,7 +1253,7 @@
       <div id="connStatusBox" style="margin-top:10px; font-size:12.5px; color:var(--muted);"></div>
 
       <details style="margin-top:16px;">
-        <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:var(--emerald);">Zobraziť aktualizovaný Apps Script kód (Sheet + AI)</summary>
+        <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:var(--emerald);">Zobraziť Apps Script kód (Obojsmerný Sheet + AI)</summary>
         <div class="code-box" id="appsScriptPreview"></div>
         <button class="btn btn-secondary btn-sm" id="copyScriptBtn" style="margin-top:8px;">Kopírovať kód</button>
       </details>
@@ -1299,18 +1288,17 @@
 
       const KEYS = {
         WORKOUT: 'igainz_active_workout_v2',
-        HISTORY: 'igainz_history_v2',
+        LOCAL_PENDING: 'igainz_local_pending_v3',
+        SHEET_CACHE: 'igainz_sheet_cache_v3',
         SCRIPT_URL: 'igainz_sheet_url_v2',
         CHAT: 'igainz_chat_v1'
       };
 
       const APPS_SCRIPT_CODE = [
-        '// Vlož svoj Gemini API kľúč z aistudio.google.com/apikey',
-        '// (alebo ho ulož v Nastaveniach projektu -> Vlastnosti skriptu ako GEMINI_API_KEY)',
         'var FALLBACK_API_KEY = "SEM_VLOZ_GEMINI_API_KLUC";',
         '',
         'function doGet() {',
-        '  return jsonOut({ status: "ok", service: "iGainz Sheet + AI" });',
+        '  return jsonOut({ status: "ok", service: "iGainz Live Sheet + AI" });',
         '}',
         '',
         'function doPost(e) {',
@@ -1328,11 +1316,18 @@
         '      });',
         '    }',
         '',
+        '    if (data.action === "getHistory") {',
+        '      var lastRow = sheet.getLastRow();',
+        '      if (lastRow < 2) return jsonOut({ status: "ok", rows: [] });',
+        '      var vals = sheet.getRange(2, 1, lastRow - 1, 9).getDisplayValues();',
+        '      var clean = vals.filter(function(r) { return String(r[0] || "").trim() !== "" && String(r[3] || "").trim() !== ""; });',
+        '      return jsonOut({ status: "ok", rows: clean });',
+        '    }',
+        '',
         '    if (data.action === "chat") {',
         '      return handleAiChat(sheet, data);',
         '    }',
         '',
-        '    // Zápis tréningu',
         '    if (data.rows && data.rows.length) {',
         '      data.rows.forEach(function(r) { sheet.appendRow(r); });',
         '    } else if (data.exercises && data.exercises.length) {',
@@ -1357,7 +1352,6 @@
         '    return jsonOut({ status: "error", message: "V Apps Scripte chýba GEMINI_API_KEY." });',
         '  }',
         '',
-        '  // Načítaj posledných 70 riadkov zo živého Sheetu',
         '  var lastRow = sheet.getLastRow();',
         '  var startRow = Math.max(2, lastRow - 69);',
         '  var numRows = Math.max(0, lastRow - startRow + 1);',
@@ -1385,7 +1379,7 @@
         '  });',
         '  contents.push({ role: "user", parts: [{ text: String(data.message || "") }] });',
         '',
-        '  var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);',
+        '  var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey);',
         '  var res = UrlFetchApp.fetch(url, {',
         '    method: "post",',
         '    contentType: "application/json",',
@@ -1405,6 +1399,10 @@
         '    ? body.candidates[0].content.parts.map(function(p) { return p.text || ""; }).join("")',
         '    : "Nepodarilo sa získať odpoveď.";',
         '  return jsonOut({ status: "ok", reply: reply, rowsRead: numRows });',
+        '}',
+        '',
+        'function povolitInternet() {',
+        '  UrlFetchApp.fetch("https://www.google.com");',
         '}',
         '',
         'function jsonOut(obj) {',
@@ -1427,98 +1425,6 @@
         { id: 'biceps_machine', name: 'Biceps curl stroj', muscle: 'RUKY', lastWeight: 35, lastInfo: '18.12.: 35 kg × 12/12', step: 2.5, shoulderRisk: false },
         { id: 'triceps_rope', name: 'Triceps rope pushdown', muscle: 'RUKY', lastWeight: 15.8, lastInfo: '18.12.: 15,8 kg × 12/12/12', step: 1, shoulderRisk: false },
         { id: 'triceps_press', name: 'Triceps press stroj', muscle: 'RUKY', lastWeight: 68, lastInfo: '9.12.: 68 kg × 12/12', step: 2.5, shoulderRisk: false }
-      ];
-
-      const BASE_PROGRESS = {
-        'Incline dumbbell press': [
-          { d: '24.8', w: 14 }, { d: '7.9', w: 18 }, { d: '23.9', w: 22 }, { d: '2.10', w: 24 },
-          { d: '23.10', w: 26 }, { d: '30.10', w: 28 }, { d: '13.11', w: 30 }, { d: '16.11', w: 32 },
-          { d: '12.12', w: 32 }, { d: '14.12', w: 28 }
-        ],
-        'Chest press stroj': [
-          { d: '28.8', w: 50 }, { d: '23.9', w: 52.3 }, { d: '2.10', w: 54 }, { d: '23.10', w: 57.4 },
-          { d: '30.10', w: 61 }, { d: '9.11', w: 63 }, { d: '13.11', w: 65 }, { d: '16.11', w: 68 },
-          { d: '12.12', w: 69.1 }, { d: '18.12', w: 40 }
-        ],
-        'Lat pulldown': [
-          { d: '26.8', w: 32 }, { d: '31.8', w: 39 }, { d: '7.9', w: 42 }, { d: '11.9', w: 47.3 },
-          { d: '25.9', w: 49.6 }, { d: '30.9', w: 52 }, { d: '21.10', w: 54 }, { d: '26.10', w: 56.6 },
-          { d: '18.11', w: 47.3 }, { d: '9.12', w: 47.3 }
-        ],
-        'Leg press': [
-          { d: '30.9', w: 90 }, { d: '2.10', w: 105.8 }, { d: '23.10', w: 114.8 }, { d: '26.10', w: 117 },
-          { d: '9.11', w: 117 }, { d: '24.11', w: 117 }, { d: '12.12', w: 117 }, { d: '18.12', w: 117 }
-        ],
-        'Seated cable row': [
-          { d: '26.8', w: 32 }, { d: '28.8', w: 35 }, { d: '31.8', w: 39 }, { d: '21.10', w: 41 },
-          { d: '28.10', w: 45 }, { d: '11.11', w: 45 }, { d: '2.12', w: 41.3 }, { d: '9.12', w: 43.5 },
-          { d: '18.12', w: 27.3 }
-        ],
-        'Biceps curl stroj': [
-          { d: '14.10', w: 30.3 }, { d: '21.10', w: 32 }, { d: '28.10', w: 34 }, { d: '4.11', w: 36 },
-          { d: '25.11', w: 30 }, { d: '9.12', w: 34 }, { d: '14.12', w: 41 }, { d: '18.12', w: 35 }
-        ],
-        'Triceps rope pushdown': [
-          { d: '24.8', w: 9 }, { d: '7.9', w: 11.3 }, { d: '25.9', w: 13.3 }, { d: '2.10', w: 14 },
-          { d: '23.10', w: 15.8 }, { d: '16.11', w: 15.8 }, { d: '9.12', w: 15.8 }, { d: '18.12', w: 15.8 }
-        ],
-        'Leg curl': [
-          { d: '30.9', w: 41 }, { d: '19.10', w: 42 }, { d: '6.11', w: 45 }, { d: '9.11', w: 46.1 },
-          { d: '24.11', w: 50 }, { d: '4.12', w: 50 }, { d: '14.12', w: 50 }
-        ],
-        'Leg extension': [
-          { d: '30.9', w: 45 }, { d: '23.10', w: 50 }, { d: '9.11', w: 50 }, { d: '24.11', w: 50 },
-          { d: '14.12', w: 50 }, { d: '18.12', w: 50 }
-        ]
-      };
-
-      const DEFAULT_HISTORY = [
-        {
-          id: 'h_1812',
-          date: '18.12.2026',
-          day: 'Piatok',
-          title: 'Nohy + prsia + chrbát + ruky – odľahčený vršok',
-          synced: true,
-          exercises: [
-            { name: 'Leg press', weight: '117 kg', reps: '12 / 12 / 12' },
-            { name: 'Leg extension', weight: '50 kg', reps: '12 / 12 / 12' },
-            { name: 'Chest press stroj', weight: '40 kg', reps: '15 / 15' },
-            { name: 'Seated cable row', weight: '27,3 kg', reps: '12 / 12' },
-            { name: 'Chest-supported row', weight: '10 kg', reps: '12 / 12' },
-            { name: 'Triceps rope pushdown', weight: '15,8 kg', reps: '12 / 12 / 12' },
-            { name: 'Biceps curl stroj', weight: '35 kg', reps: '12 / 12' }
-          ]
-        },
-        {
-          id: 'h_1412',
-          date: '14.12.2026',
-          day: 'Pondelok',
-          title: 'Prsia + nohy + biceps + triceps',
-          synced: true,
-          exercises: [
-            { name: 'Incline dumbbell press', weight: '28 kg', reps: '15 / 15 / 15' },
-            { name: 'Chest press stroj', weight: '58 kg', reps: '15 / 15 (ramená)' },
-            { name: 'Leg press', weight: '117 kg', reps: '15 / 15 / 15' },
-            { name: 'Leg extension', weight: '50 kg', reps: '13 / 13 / 13' },
-            { name: 'Leg curl', weight: '50 kg', reps: '13 / 13 / 13' },
-            { name: 'Biceps curl stroj', weight: '41 kg', reps: '10 / 10 / 10' },
-            { name: 'Triceps rope pushdown', weight: '15,8 kg', reps: '12 / 12 / 12' }
-          ]
-        },
-        {
-          id: 'h_1212',
-          date: '12.12.2026',
-          day: 'Sobota',
-          title: 'Prsia + nohy – skrátený tréning',
-          synced: true,
-          exercises: [
-            { name: 'Incline dumbbell press', weight: '32 kg', reps: '12 / 12 / 12' },
-            { name: 'Chest press stroj', weight: '69,1 kg', reps: '12 / 12 / 12' },
-            { name: 'Pec deck', weight: '45 kg', reps: '15 / 15' },
-            { name: 'Leg press', weight: '117 kg', reps: '12 / 12 / 12' },
-            { name: 'Leg extension', weight: '50 kg', reps: '12 / 12' }
-          ]
-        }
       ];
 
       function getTodayFormatted() {
@@ -1561,7 +1467,9 @@
       // State
       let activeTab = 'workout';
       let workout = store.get(KEYS.WORKOUT, null) || createDefaultWorkout();
-      let history = store.get(KEYS.HISTORY, DEFAULT_HISTORY);
+      let localPending = store.get(KEYS.LOCAL_PENDING, []);
+      let sheetCache = store.get(KEYS.SHEET_CACHE, { updatedAt: null, rows: [] });
+      let sheetLoading = false;
       let scriptUrl = store.get(KEYS.SCRIPT_URL, '');
       let chatMessages = store.get(KEYS.CHAT, [
         {
@@ -1573,6 +1481,7 @@
       let selectedFocus = 'light_shoulders';
       let swapTargetIndex = null;
       let selectedProgressEx = 'Incline dumbbell press';
+      let historyLimit = 15;
 
       // Timer state
       const timerPresets = [60, 90, 120];
@@ -1586,6 +1495,14 @@
         el.classList.add('show');
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       function saveWorkoutState() {
@@ -1612,6 +1529,145 @@
             badge.className = 'chip amber';
           }
         }
+      }
+
+      // Live Sheet Fetcher (two-way sync)
+      async function fetchLiveSheet(silent) {
+        if (!scriptUrl || !scriptUrl.startsWith('https://script.google.com/')) {
+          if (!silent) showToast('Najprv nastav Apps Script URL v Nastaveniach');
+          return false;
+        }
+        if (sheetLoading) return false;
+        sheetLoading = true;
+        if (activeTab === 'history') renderHistory();
+        if (activeTab === 'progress') renderProgress();
+
+        try {
+          const res = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'getHistory' })
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.rows)) {
+            sheetCache = {
+              updatedAt: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }),
+              rows: data.rows
+            };
+            store.set(KEYS.SHEET_CACHE, sheetCache);
+            if (!silent) showToast('Načítaných ' + data.rows.length + ' záznamov zo Sheetu');
+            return true;
+          } else {
+            if (!silent) showToast('Apps Script nevrátil dáta (skontroluj nové nasadenie)');
+            return false;
+          }
+        } catch (err) {
+          if (!silent) showToast('Nepodarilo sa načítať živý Sheet');
+          return false;
+        } finally {
+          sheetLoading = false;
+          if (activeTab === 'history') renderHistory();
+          if (activeTab === 'progress') renderProgress();
+        }
+      }
+
+      // Parse live Sheet rows into grouped workout cards (newest first)
+      function buildHistoryFromSheet() {
+        const rows = (sheetCache && Array.isArray(sheetCache.rows)) ? sheetCache.rows : [];
+        const groups = [];
+        const map = new Map();
+
+        rows.forEach((r) => {
+          const date = String(r[0] || '').trim();
+          const day = String(r[1] || '').trim();
+          const title = String(r[2] || 'Tréning').trim();
+          const exName = String(r[3] || '').trim();
+          const plan = String(r[4] || '').trim();
+          const weight = String(r[5] || '').trim();
+          const reps = String(r[6] || '').trim();
+          const intensity = String(r[7] || '').trim();
+          const note = String(r[8] || '').trim();
+          if (!date || !exName) return;
+
+          const key = date + '||' + title;
+          let g = map.get(key);
+          if (!g) {
+            g = {
+              id: 's_' + key,
+              date: date,
+              day: day,
+              title: title,
+              synced: true,
+              exercises: []
+            };
+            map.set(key, g);
+            groups.push(g);
+          }
+          g.exercises.push({
+            name: exName,
+            plan: plan,
+            weight: weight || '—',
+            reps: reps || '—',
+            intensity: intensity,
+            note: note
+          });
+        });
+
+        // Newest workouts first
+        groups.reverse();
+
+        // Prepend unsynced local workouts
+        return [...localPending, ...groups];
+      }
+
+      // Extract numeric weight from string like "28 kg jednoručky", "69,1 kg", "50 kg / 50 kg / 41 kg"
+      function parseWeightNumber(raw) {
+        const s = String(raw || '').toLowerCase().trim();
+        if (!s || s === '—' || s === '-' || s.includes('neuved') || s.includes('vynech')) return null;
+        const matches = s.match(/\d+(?:[.,]\d+)?/g);
+        if (!matches || !matches.length) return null;
+        const nums = matches.map(m => parseFloat(m.replace(',', '.'))).filter(n => !isNaN(n) && n > 0);
+        if (!nums.length) return null;
+        return Math.max(...nums);
+      }
+
+      function normalizeExName(name) {
+        let s = String(name || '').trim();
+        if (s.toLowerCase().startsWith('pec deck')) return 'Pec deck';
+        if (s.toLowerCase().startsWith('lat pulldown')) return 'Lat pulldown';
+        if (s.toLowerCase().startsWith('triceps press')) return 'Triceps press stroj';
+        return s;
+      }
+
+      // Build progress map from live Sheet rows
+      function buildProgressFromSheet() {
+        const rows = (sheetCache && Array.isArray(sheetCache.rows)) ? sheetCache.rows : [];
+        const seriesMap = {};
+
+        rows.forEach((r) => {
+          const date = String(r[0] || '').trim();
+          const exName = normalizeExName(r[3]);
+          const weightNum = parseWeightNumber(r[5]);
+          if (!date || !exName || weightNum === null) return;
+
+          const shortD = date.split('.').slice(0, 2).join('.');
+          if (!seriesMap[exName]) seriesMap[exName] = [];
+          seriesMap[exName].push({ d: shortD, fullDate: date, w: weightNum });
+        });
+
+        // Also append any unsynced local workouts
+        localPending.slice().reverse().forEach((h) => {
+          const shortD = h.date.split('.').slice(0, 2).join('.');
+          h.exercises.forEach((ex) => {
+            const exName = normalizeExName(ex.name);
+            const wNum = ex.maxWeight || parseWeightNumber(ex.weight);
+            if (!exName || wNum === null) return;
+            if (!seriesMap[exName]) seriesMap[exName] = [];
+            seriesMap[exName].push({ d: shortD, fullDate: h.date, w: wNum });
+          });
+        });
+
+        return seriesMap;
       }
 
       // Timer
@@ -1705,7 +1761,6 @@
         workout.exercises.forEach((ex, exIdx) => {
           const card = document.createElement('section');
           card.className = 'card';
-
           const noteHtml = ex.note ? '<div class="ex-note">⚠ ' + escapeHtml(ex.note) + '</div>' : '';
 
           let setsHtml = '';
@@ -1761,15 +1816,6 @@
         });
       }
 
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      // Exercise list events
       document.getElementById('exerciseList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-act]');
         if (!btn) return;
@@ -1951,7 +1997,7 @@
         showToast('Nový tréning vygenerovaný');
       };
 
-      // AI Chat helpers
+      // AI Chat
       function parseAiWorkout(text) {
         const match = text.match(/```workout_json\s*([\s\S]*?)```/i);
         if (!match) return { cleanText: text, workoutData: null };
@@ -2023,7 +2069,7 @@
         const wrap = document.getElementById('chatMessages');
         wrap.innerHTML = '';
 
-        chatMessages.forEach((m, idx) => {
+        chatMessages.forEach((m) => {
           const div = document.createElement('div');
           div.className = 'chat-bubble ' + (m.role === 'user' ? 'user' : 'ai');
           if (m.role === 'user') {
@@ -2096,13 +2142,13 @@
           } else {
             chatMessages.push({
               role: 'ai',
-              text: '⚠️ Chyba: ' + (data.message || 'Skontroluj, či si nasadil novú verziu Apps Scriptu a vložil GEMINI_API_KEY.')
+              text: '⚠️ Chyba: ' + (data.message || 'Skontroluj nasadenie Apps Scriptu a GEMINI_API_KEY.')
             });
           }
         } catch (err) {
           chatMessages.push({
             role: 'ai',
-            text: '⚠️ Nepodarilo sa spojiť s Apps Scriptom. Over v Nastaveniach URL a či je nasadenie nastavené na „Ktokoľvek“.'
+            text: '⚠️ Nepodarilo sa spojiť s Apps Scriptom. Over v Nastaveniach URL.'
           });
         } finally {
           chatBusy = false;
@@ -2112,23 +2158,18 @@
         }
       }
 
-      document.getElementById('chatSendBtn').onclick = () => {
-        sendChatMessage(document.getElementById('chatInput').value);
-      };
-
+      document.getElementById('chatSendBtn').onclick = () => sendChatMessage(document.getElementById('chatInput').value);
       document.getElementById('chatInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           sendChatMessage(e.target.value);
         }
       });
-
       document.getElementById('quickPrompts').addEventListener('click', (e) => {
         const chip = e.target.closest('[data-q]');
         if (!chip) return;
         sendChatMessage(chip.dataset.q);
       });
-
       document.getElementById('clearChatBtn').onclick = () => {
         chatMessages = [{
           role: 'ai',
@@ -2138,7 +2179,7 @@
         renderChat();
       };
 
-      // Google Sheet Sync
+      // Google Sheet Write
       async function pushToSheet(entry) {
         if (!scriptUrl || !scriptUrl.startsWith('https://')) return false;
         const rows = entry.exercises.map(ex => [
@@ -2169,17 +2210,7 @@
           const data = await res.json();
           return data && data.status === 'saved';
         } catch (err) {
-          try {
-            await fetch(scriptUrl, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(payload)
-            });
-            return true;
-          } catch (e2) {
-            return false;
-          }
+          return false;
         }
       }
 
@@ -2218,33 +2249,51 @@
           exercises: doneExercises
         };
 
-        history.unshift(entry);
-        store.set(KEYS.HISTORY, history);
-
         if (scriptUrl && scriptUrl.startsWith('https://')) {
           showToast('Odosielam do Google Sheetu...');
           const ok = await pushToSheet(entry);
-          entry.synced = ok;
-          store.set(KEYS.HISTORY, history);
-          showToast(ok ? 'Tréning uložený aj do Google Sheetu!' : 'Uložené v mobile (bez signálu)');
+          if (ok) {
+            showToast('Tréning uložený do živého Google Sheetu!');
+            await fetchLiveSheet(true);
+          } else {
+            localPending.unshift(entry);
+            store.set(KEYS.LOCAL_PENDING, localPending);
+            showToast('Uložené v mobile (bez signálu – odošli neskôr)');
+          }
         } else {
-          showToast('Uložené v Histórii (nastav Sheet URL pre auto-sync)');
+          localPending.unshift(entry);
+          store.set(KEYS.LOCAL_PENDING, localPending);
+          showToast('Uložené lokálne (nastav Sheet URL pre auto-sync)');
         }
 
         switchTab('history');
       };
 
-      // History Tab
+      // Render History Tab (Live Sheet + Pending)
       function renderHistory() {
         const wrap = document.getElementById('tab-history');
-        if (!history.length) {
-          wrap.innerHTML = '<section class="card"><p style="color:var(--muted);">Zatiaľ žiadne uložené tréningy.</p></section>';
+        const allWorkouts = buildHistoryFromSheet();
+        const totalSheetRows = (sheetCache && sheetCache.rows) ? sheetCache.rows.length : 0;
+
+        const syncBarHtml =
+          '<div class="sync-bar">' +
+            '<div class="sync-meta">' +
+              '<strong>' + (sheetLoading ? 'Načítavam živý Google Sheet...' : ('Živý Google Sheet (' + allWorkouts.length + ' dní · ' + totalSheetRows + ' cvikov)')) + '</strong>' +
+              '<span>' + (sheetCache.updatedAt ? ('Aktualizované ' + sheetCache.updatedAt) : 'Ťukni na Obnoviť pre načítanie dát') + '</span>' +
+            '</div>' +
+            '<button class="btn btn-secondary btn-sm" id="refreshHistBtn"' + (sheetLoading ? ' disabled' : '') + '>↻ Obnoviť</button>' +
+          '</div>';
+
+        if (!allWorkouts.length) {
+          wrap.innerHTML = syncBarHtml +
+            '<section class="card"><p style="color:var(--muted); margin:0;">Zatiaľ nemáš načítané dáta zo Sheetu. Klikni na <strong>↻ Obnoviť</strong> (over, že si nasadil nový Apps Script s <code>getHistory</code>).</p></section>';
+          document.getElementById('refreshHistBtn').onclick = () => fetchLiveSheet(false);
           return;
         }
-        wrap.innerHTML = '';
-        history.forEach((h, idx) => {
-          const card = document.createElement('section');
-          card.className = 'card';
+
+        const visible = allWorkouts.slice(0, historyLimit);
+        let cardsHtml = '';
+        visible.forEach((h, idx) => {
           const exRows = h.exercises.map(ex =>
             '<div class="history-ex">' +
               '<span><strong>' + escapeHtml(ex.name) + '</strong></span>' +
@@ -2253,94 +2302,120 @@
           ).join('');
 
           const syncChip = h.synced
-            ? '<span class="chip emerald">✓ V Google Sheete</span>'
+            ? '<span class="chip emerald">✓ Živý Sheet</span>'
             : '<span class="chip amber">● Neodoslané</span>';
 
-          card.innerHTML =
-            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
-              '<div class="workout-date" style="margin:0;">📅 ' + escapeHtml(h.day + ' ' + h.date) + '</div>' +
-              syncChip +
-            '</div>' +
-            '<h2 style="font-size:16.5px; font-weight:800; margin:4px 0 10px;">' + escapeHtml(h.title) + '</h2>' +
-            '<div>' + exRows + '</div>' +
-            '<div style="display:flex; gap:8px; margin-top:12px;">' +
-              '<button class="btn btn-secondary btn-sm" data-hact="copy" data-idx="' + idx + '">Kopírovať do Sheetu</button>' +
-              (!h.synced ? '<button class="btn btn-primary btn-sm" data-hact="sync" data-idx="' + idx + '">Odoslať teraz</button>' : '') +
-            '</div>';
-          wrap.appendChild(card);
+          cardsHtml +=
+            '<section class="card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
+                '<div class="workout-date" style="margin:0;">📅 ' + escapeHtml((h.day ? h.day + ' ' : '') + h.date) + '</div>' +
+                syncChip +
+              '</div>' +
+              '<h2 style="font-size:16.5px; font-weight:800; margin:4px 0 10px;">' + escapeHtml(h.title) + '</h2>' +
+              '<div>' + exRows + '</div>' +
+              '<div style="display:flex; gap:8px; margin-top:12px;">' +
+                '<button class="btn btn-secondary btn-sm" data-hact="copy" data-idx="' + idx + '">Kopírovať riadky</button>' +
+                (!h.synced ? '<button class="btn btn-primary btn-sm" data-hact="sync" data-id="' + escapeHtml(h.id) + '">Odoslať teraz</button>' : '') +
+              '</div>' +
+            '</section>';
         });
+
+        const moreBtnHtml = allWorkouts.length > historyLimit
+          ? '<button class="btn btn-secondary" id="loadMoreHistBtn">Zobraziť staršie tréningy (' + (allWorkouts.length - historyLimit) + ' ďalších)</button>'
+          : '';
+
+        wrap.innerHTML = syncBarHtml + cardsHtml + moreBtnHtml;
+
+        document.getElementById('refreshHistBtn').onclick = () => fetchLiveSheet(false);
+        const moreBtn = document.getElementById('loadMoreHistBtn');
+        if (moreBtn) {
+          moreBtn.onclick = () => {
+            historyLimit += 20;
+            renderHistory();
+          };
+        }
       }
 
       document.getElementById('tab-history').addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-hact]');
         if (!btn) return;
         const act = btn.dataset.hact;
-        const idx = Number(btn.dataset.idx);
-        const h = history[idx];
-        if (!h) return;
 
         if (act === 'copy') {
+          const allWorkouts = buildHistoryFromSheet();
+          const h = allWorkouts[Number(btn.dataset.idx)];
+          if (!h) return;
           const tsv = h.exercises.map(ex =>
-            [h.date, h.day, h.title, ex.name, ex.plan || '', ex.weight, ex.reps, h.intensity || '', ex.note || ''].join('\t')
+            [h.date, h.day, h.title, ex.name, ex.plan || '', ex.weight, ex.reps, ex.intensity || '', ex.note || ''].join('\t')
           ).join('\n');
           try {
             await navigator.clipboard.writeText(tsv);
-            showToast('Skopírované! Môžeš vložiť do Sheetu alebo chatu.');
+            showToast('Skopírované do schránky');
           } catch (err) {
-            showToast('Kopírovanie zlyhalo v tomto prehliadači.');
+            showToast('Kopírovanie zlyhalo');
           }
         } else if (act === 'sync') {
-          if (!scriptUrl) {
-            openModal('settingsModal');
-            showToast('Najprv vlož Apps Script URL');
-            return;
+          const id = btn.dataset.id;
+          const pIdx = localPending.findIndex(x => x.id === id);
+          if (pIdx === -1) return;
+          showToast('Odosielam do Sheetu...');
+          const ok = await pushToSheet(localPending[pIdx]);
+          if (ok) {
+            localPending.splice(pIdx, 1);
+            store.set(KEYS.LOCAL_PENDING, localPending);
+            showToast('Odoslané do Google Sheetu!');
+            await fetchLiveSheet(true);
+          } else {
+            showToast('Odoslanie zlyhalo');
           }
-          showToast('Odosielam...');
-          const ok = await pushToSheet(h);
-          h.synced = ok;
-          store.set(KEYS.HISTORY, history);
-          renderHistory();
-          showToast(ok ? 'Odoslané do Google Sheetu!' : 'Odoslanie zlyhalo');
         }
       });
 
-      // Progress Tab
-      function getSeriesForExercise(exName) {
-        const pts = (BASE_PROGRESS[exName] || []).slice();
-        const logged = history
-          .filter(h => !h.id.startsWith('h_'))
-          .slice()
-          .reverse();
-        logged.forEach(h => {
-          const found = h.exercises.find(e => e.name === exName);
-          if (found) {
-            const num = found.maxWeight || parseFloat(String(found.weight).replace(',', '.'));
-            if (!isNaN(num)) {
-              const shortD = h.date.split('.').slice(0, 2).join('.');
-              pts.push({ d: shortD, w: num });
-            }
-          }
-        });
-        return pts;
-      }
-
+      // Render Progress Tab (Live Sheet)
       function renderProgress() {
         const wrap = document.getElementById('tab-progress');
-        const names = Object.keys(BASE_PROGRESS);
-        const pts = getSeriesForExercise(selectedProgressEx);
+        const seriesMap = buildProgressFromSheet();
+        const names = Object.keys(seriesMap)
+          .filter(k => seriesMap[k].length >= 1)
+          .sort((a, b) => seriesMap[b].length - seriesMap[a].length);
+
+        const syncBarHtml =
+          '<div class="sync-bar">' +
+            '<div class="sync-meta">' +
+              '<strong>' + (sheetLoading ? 'Načítavam grafy zo Sheetu...' : ('Progres zo živého Sheetu (' + names.length + ' cvikov)')) + '</strong>' +
+              '<span>' + (sheetCache.updatedAt ? ('Aktualizované ' + sheetCache.updatedAt) : 'Klikni na Obnoviť pre načítanie dát') + '</span>' +
+            '</div>' +
+            '<button class="btn btn-secondary btn-sm" id="refreshProgBtn"' + (sheetLoading ? ' disabled' : '') + '>↻ Obnoviť</button>' +
+          '</div>';
+
+        if (!names.length) {
+          wrap.innerHTML = syncBarHtml +
+            '<section class="card"><p style="color:var(--muted); margin:0;">Zatiaľ nemáš načítané dáta pre grafy. Klikni na <strong>↻ Obnoviť</strong>.</p></section>';
+          document.getElementById('refreshProgBtn').onclick = () => fetchLiveSheet(false);
+          return;
+        }
+
+        if (!seriesMap[selectedProgressEx]) {
+          selectedProgressEx = names[0];
+        }
+
+        const pts = seriesMap[selectedProgressEx];
         const weights = pts.map(p => p.w);
-        const maxW = weights.length ? Math.max(...weights) : 0;
-        const lastW = weights.length ? weights[weights.length - 1] : 0;
-        const firstW = weights.length ? weights[0] : 0;
+        const maxW = Math.max(...weights);
+        const lastW = weights[weights.length - 1];
+        const firstW = weights[0];
         const diff = Math.round((lastW - firstW) * 10) / 10;
 
-        const W = 340, H = 170, padL = 34, padR = 16, padT = 18, padB = 26;
-        const minVal = Math.min(...weights) * 0.9;
-        const maxVal = Math.max(...weights) * 1.06 || 10;
+        // Show up to last 18 points cleanly in SVG
+        const chartPts = pts.slice(-18);
+        const cWeights = chartPts.map(p => p.w);
+        const W = 340, H = 175, padL = 34, padR = 16, padT = 18, padB = 26;
+        const minVal = Math.min(...cWeights) * 0.9;
+        const maxVal = Math.max(...cWeights) * 1.06 || 10;
         const range = Math.max(1, maxVal - minVal);
 
-        const coords = pts.map((p, i) => {
-          const x = padL + (pts.length > 1 ? (i / (pts.length - 1)) * (W - padL - padR) : (W - padL - padR) / 2);
+        const coords = chartPts.map((p, i) => {
+          const x = padL + (chartPts.length > 1 ? (i / (chartPts.length - 1)) * (W - padL - padR) : (W - padL - padR) / 2);
           const y = padT + (1 - (p.w - minVal) / range) * (H - padT - padB);
           return { x, y, d: p.d, w: p.w };
         });
@@ -2350,20 +2425,22 @@
           ? coords[0].x.toFixed(1) + ',' + (H - padB) + ' ' + polyPts + ' ' + coords[coords.length - 1].x.toFixed(1) + ',' + (H - padB)
           : '';
 
+        const labelStep = Math.max(1, Math.ceil(coords.length / 5));
         const dotsSvg = coords.map((c, idx) =>
-          '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.8" fill="#10b981" stroke="#080c14" stroke-width="1.5"/>' +
-          ((idx === 0 || idx === coords.length - 1 || idx % 2 === 0)
-            ? '<text x="' + c.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8fa0bc" font-size="9.5">' + c.d + '</text>'
+          '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.6" fill="#10b981" stroke="#080c14" stroke-width="1.4"/>' +
+          ((idx === 0 || idx === coords.length - 1 || idx % labelStep === 0)
+            ? '<text x="' + c.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8fa0bc" font-size="9">' + escapeHtml(c.d) + '</text>'
             : '')
         ).join('');
 
         const optsHtml = names.map(n =>
-          '<option value="' + escapeHtml(n) + '"' + (n === selectedProgressEx ? ' selected' : '') + '>' + escapeHtml(n) + '</option>'
+          '<option value="' + escapeHtml(n) + '"' + (n === selectedProgressEx ? ' selected' : '') + '>' + escapeHtml(n) + ' (' + seriesMap[n].length + '×)</option>'
         ).join('');
 
         wrap.innerHTML =
+          syncBarHtml +
           '<section class="card">' +
-            '<label class="field-label" style="margin-top:0;">Vyber cvik</label>' +
+            '<label class="field-label" style="margin-top:0;">Vyber cvik zo Sheetu</label>' +
             '<select class="select-input" id="progressSelect">' + optsHtml + '</select>' +
             '<div class="stat-grid">' +
               '<div class="stat-box"><div class="val">' + maxW + ' kg</div><div class="lbl">Rekord (PR)</div></div>' +
@@ -2384,6 +2461,7 @@
             '</div>' +
           '</section>';
 
+        document.getElementById('refreshProgBtn').onclick = () => fetchLiveSheet(false);
         document.getElementById('progressSelect').onchange = (e) => {
           selectedProgressEx = e.target.value;
           renderProgress();
@@ -2402,8 +2480,14 @@
           b.classList.toggle('active', b.dataset.tab === tab);
         });
         if (tab === 'chat') renderChat();
-        if (tab === 'history') renderHistory();
-        if (tab === 'progress') renderProgress();
+        if (tab === 'history') {
+          renderHistory();
+          if (scriptUrl && (!sheetCache.rows || !sheetCache.rows.length)) fetchLiveSheet(true);
+        }
+        if (tab === 'progress') {
+          renderProgress();
+          if (scriptUrl && (!sheetCache.rows || !sheetCache.rows.length)) fetchLiveSheet(true);
+        }
       }
 
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -2411,12 +2495,8 @@
       });
 
       // Modals
-      function openModal(id) {
-        document.getElementById(id).classList.add('open');
-      }
-      function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-      }
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
       document.querySelectorAll('[data-close]').forEach(btn => {
         btn.onclick = () => closeModal(btn.dataset.close);
@@ -2458,12 +2538,13 @@
             const aiMsg = data.aiReady ? 'AI Kouč pripravený ✓' : 'AI kľúč ešte chýba v Apps Scripte';
             const rowsMsg = data.rowsCount !== undefined ? (' (' + data.rowsCount + ' záznamov v Sheete)') : '';
             document.getElementById('connStatusBox').textContent = '✓ Pripojené' + rowsMsg + ' · ' + aiMsg;
-            showToast('Sheet pripojený! ' + aiMsg);
+            showToast('Sheet pripojený! Sťahujem históriu...');
+            fetchLiveSheet(true);
           } else {
             document.getElementById('connStatusBox').textContent = '⚠ Spojenie prebehlo, ale odpoveď je neočakávaná.';
           }
         } catch (err) {
-          document.getElementById('connStatusBox').textContent = '✓ URL uložená. Ak AI chat nepôjde, skontroluj nové nasadenie Apps Scriptu (prístup: Ktokoľvek).';
+          document.getElementById('connStatusBox').textContent = '✓ URL uložená. Over nové nasadenie Apps Scriptu (prístup: Ktokoľvek).';
           showToast('URL uložená');
         }
       };
@@ -2471,7 +2552,7 @@
       document.getElementById('copyScriptBtn').onclick = async () => {
         try {
           await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
-          showToast('Nový Apps Script kód skopírovaný');
+          showToast('Apps Script kód skopírovaný');
         } catch (e) {
           showToast('Nepodarilo sa skopírovať');
         }
@@ -2498,6 +2579,9 @@
       updateConnIndicator();
       renderTimer();
       renderWorkout();
+      if (scriptUrl && scriptUrl.startsWith('https://script.google.com/')) {
+        fetchLiveSheet(true);
+      }
     })();
   </script>
 </body>
