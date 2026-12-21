@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="iGainz" />
@@ -38,11 +38,18 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      touch-action: manipulation;
     }
 
     input, textarea, select, .chat-msg-text {
       user-select: text;
       -webkit-user-select: text;
+    }
+
+    /* Prevent iOS Safari auto-zoom on focus (requires >= 16px) */
+    input, textarea, select {
+      font-size: 16px !important;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -55,6 +62,17 @@
       line-height: 1.4;
       overscroll-behavior-y: none;
       min-height: 100%;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Lock body scroll when AI Chat tab is active so screen stays 100% static */
+    body.chat-mode {
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
 
     .app-shell {
@@ -65,6 +83,15 @@
       padding-bottom: calc(var(--safe-bottom) + 88px);
       padding-left: 14px;
       padding-right: 14px;
+    }
+
+    body.chat-mode .app-shell {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 0;
+      overflow: hidden;
     }
 
     /* Header */
@@ -78,6 +105,12 @@
       margin: 0 -14px 12px;
       padding: 10px 14px 12px;
       border-bottom: 1px solid rgba(34, 48, 71, 0.65);
+      flex-shrink: 0;
+    }
+
+    body.chat-mode .topbar {
+      position: static;
+      margin-bottom: 6px;
     }
 
     .topbar-row {
@@ -184,9 +217,7 @@
       transition: background 0.15s, color 0.15s;
     }
 
-    .icon-btn:active {
-      transform: scale(0.94);
-    }
+    .icon-btn:active { transform: scale(0.94); }
 
     .icon-btn.bordered {
       background: var(--surface-2);
@@ -196,9 +227,7 @@
       border-radius: 11px;
     }
 
-    .settings-wrap {
-      position: relative;
-    }
+    .settings-wrap { position: relative; }
 
     .status-dot {
       position: absolute;
@@ -211,9 +240,7 @@
       box-shadow: 0 0 0 2px var(--surface-2);
     }
 
-    .status-dot.connected {
-      background: var(--emerald);
-    }
+    .status-dot.connected { background: var(--emerald); }
 
     /* Progress bar */
     .progress-meta {
@@ -225,10 +252,7 @@
       color: var(--muted);
     }
 
-    .progress-meta strong {
-      color: var(--emerald);
-      font-weight: 700;
-    }
+    .progress-meta strong { color: var(--emerald); font-weight: 700; }
 
     .progress-track {
       height: 6px;
@@ -325,40 +349,15 @@
       transition: opacity 0.15s, transform 0.1s;
     }
 
-    .btn:active {
-      transform: scale(0.985);
-    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.5; pointer-events: none; }
 
-    .btn:disabled {
-      opacity: 0.5;
-      pointer-events: none;
-    }
+    .btn-primary { background: var(--emerald); color: #032217; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-dim); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
 
-    .btn-primary {
-      background: var(--emerald);
-      color: #032217;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: var(--red-dim);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .btn-sm {
-      width: auto;
-      padding: 7px 11px;
-      font-size: 12.5px;
-      border-radius: 10px;
-    }
-
-    /* Sync bar for History & Progress */
+    /* Sync bar */
     .sync-bar {
       display: flex;
       justify-content: space-between;
@@ -371,17 +370,8 @@
       padding: 9px 12px;
     }
 
-    .sync-meta {
-      font-size: 12px;
-      color: var(--muted);
-      min-width: 0;
-    }
-
-    .sync-meta strong {
-      color: var(--text);
-      display: block;
-      font-size: 12.5px;
-    }
+    .sync-meta { font-size: 12px; color: var(--muted); min-width: 0; }
+    .sync-meta strong { color: var(--text); display: block; font-size: 12.5px; }
 
     /* Exercise card */
     .ex-header {
@@ -392,17 +382,8 @@
       margin-bottom: 8px;
     }
 
-    .ex-title-wrap {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .ex-top-line {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
+    .ex-title-wrap { min-width: 0; flex: 1; }
+    .ex-top-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
     .ex-num {
       width: 22px;
@@ -418,11 +399,7 @@
       flex-shrink: 0;
     }
 
-    .ex-name {
-      font-size: 16px;
-      font-weight: 750;
-      color: var(--text);
-    }
+    .ex-name { font-size: 16px; font-weight: 750; color: var(--text); }
 
     .muscle-tag {
       font-size: 10px;
@@ -435,18 +412,8 @@
       color: #93c5fd;
     }
 
-    .ex-plan {
-      margin-top: 5px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--emerald);
-    }
-
-    .ex-last {
-      margin-top: 2px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .ex-plan { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--emerald); }
+    .ex-last { margin-top: 2px; font-size: 12px; color: var(--muted); }
 
     .ex-note {
       display: inline-flex;
@@ -462,16 +429,12 @@
       color: #fcd34d;
     }
 
-    .ex-actions {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
+    .ex-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
     /* Sets table */
     .set-headers {
       display: grid;
-      grid-template-columns: 22px 1fr 94px 40px;
+      grid-template-columns: 20px 1fr 98px 40px;
       gap: 6px;
       padding: 8px 4px 5px;
       font-size: 10.5px;
@@ -482,13 +445,11 @@
       text-align: center;
     }
 
-    .set-headers span:first-child {
-      text-align: left;
-    }
+    .set-headers span:first-child { text-align: left; }
 
     .set-row {
       display: grid;
-      grid-template-columns: 22px 1fr 94px 40px;
+      grid-template-columns: 20px 1fr 98px 40px;
       gap: 6px;
       align-items: center;
       background: var(--surface-2);
@@ -504,52 +465,46 @@
       border-color: var(--emerald-border);
     }
 
-    .set-idx {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-    }
+    .set-idx { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
 
     .stepper {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 3px;
+      gap: 2px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 2px;
+      touch-action: manipulation;
     }
 
     .step-btn {
-      width: 28px;
-      height: 32px;
+      width: 30px;
+      height: 34px;
       border-radius: 8px;
       border: none;
       background: var(--surface-3);
       color: var(--text);
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      touch-action: manipulation;
     }
 
-    .step-btn:active {
-      background: var(--emerald);
-      color: #032217;
-    }
+    .step-btn:active { background: var(--emerald); color: #032217; }
 
     .weight-input {
       width: 100%;
-      min-width: 36px;
+      min-width: 38px;
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 14px;
+      font-size: 16px !important;
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
@@ -558,7 +513,7 @@
     }
 
     .reps-val {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--text);
       min-width: 26px;
@@ -568,7 +523,7 @@
 
     .check-btn {
       width: 38px;
-      height: 36px;
+      height: 38px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-3);
@@ -578,6 +533,7 @@
       justify-content: center;
       cursor: pointer;
       transition: all 0.15s;
+      touch-action: manipulation;
     }
 
     .set-row.done .check-btn {
@@ -603,15 +559,24 @@
       cursor: pointer;
     }
 
-    .link-btn.emerald {
-      color: var(--emerald);
-    }
+    .link-btn.emerald { color: var(--emerald); }
 
-    /* AI Chat Tab */
-    .chat-container {
+    /* AI Chat Tab — Static viewport-locked flex container */
+    #tab-chat {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      min-height: calc(100vh - 175px - var(--safe-top) - var(--safe-bottom));
+      overflow: hidden;
+      padding-bottom: calc(64px + var(--safe-bottom));
+    }
+
+    body.kbd-open #tab-chat {
+      padding-bottom: 4px;
+    }
+
+    body.kbd-open .bottom-nav {
+      display: none;
     }
 
     .chat-topbar {
@@ -619,7 +584,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
     }
 
     .quick-prompts {
@@ -627,13 +593,12 @@
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
       scrollbar-width: none;
+      flex-shrink: 0;
     }
 
-    .quick-prompts::-webkit-scrollbar {
-      display: none;
-    }
+    .quick-prompts::-webkit-scrollbar { display: none; }
 
     .quick-chip {
       flex-shrink: 0;
@@ -647,21 +612,21 @@
       cursor: pointer;
     }
 
-    .quick-chip:active {
-      border-color: var(--emerald);
-      color: var(--emerald);
-    }
+    .quick-chip:active { border-color: var(--emerald); color: var(--emerald); }
 
     .chat-messages {
       flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding-bottom: 70px;
+      padding: 4px 0 12px;
     }
 
     .chat-bubble {
-      max-width: 88%;
+      max-width: 90%;
       padding: 11px 13px;
       border-radius: 16px;
       font-size: 14px;
@@ -690,8 +655,14 @@
     .chat-bubble.ai ul, .chat-bubble.ai ol { margin: 4px 0 8px; padding-left: 18px; }
     .chat-bubble.ai li { margin-bottom: 3px; }
 
-    .chat-load-btn {
+    .chat-action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       margin-top: 10px;
+    }
+
+    .chat-load-btn {
       width: 100%;
       background: var(--emerald-dim);
       border: 1px solid var(--emerald-border);
@@ -707,27 +678,25 @@
       gap: 6px;
     }
 
-    .chat-load-btn:active {
-      background: var(--emerald);
-      color: #032217;
+    .chat-load-btn:active { background: var(--emerald); color: #032217; }
+
+    .chat-load-btn.secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 10px;
     }
 
     .chat-input-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(64px + var(--safe-bottom));
-      z-index: 35;
-      padding: 8px 14px;
-      background: rgba(8, 12, 20, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(34, 48, 71, 0.6);
+      flex-shrink: 0;
+      padding: 8px 0 6px;
+      background: var(--bg);
+      border-top: 1px solid rgba(34, 48, 71, 0.65);
     }
 
     .chat-input-inner {
-      max-width: 520px;
-      margin: 0 auto;
       display: flex;
       gap: 8px;
       align-items: flex-end;
@@ -738,12 +707,12 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       color: var(--text);
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 16px !important;
       resize: none;
-      max-height: 96px;
+      max-height: 88px;
       outline: none;
       line-height: 1.35;
     }
@@ -751,8 +720,8 @@
     .chat-textarea:focus { border-color: var(--emerald); }
 
     .chat-send-btn {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 13px;
       border: none;
       background: var(--emerald);
@@ -766,20 +735,12 @@
 
     .chat-send-btn:disabled { opacity: 0.45; }
 
-    .typing-dots {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px 2px;
-    }
-
+    .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
     .typing-dots span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+      width: 7px; height: 7px; border-radius: 50%;
       background: var(--emerald);
       animation: bounce 1.2s infinite ease-in-out;
     }
-
     .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
     .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
 
@@ -825,10 +786,7 @@
       cursor: pointer;
     }
 
-    .nav-item.active {
-      background: var(--emerald-dim);
-      color: var(--emerald);
-    }
+    .nav-item.active { background: var(--emerald-dim); color: var(--emerald); }
 
     /* Modal */
     .modal-backdrop {
@@ -865,11 +823,7 @@
       margin-bottom: 14px;
     }
 
-    .modal-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin: 0;
-    }
+    .modal-title { font-size: 18px; font-weight: 800; margin: 0; }
 
     .field-label {
       display: block;
@@ -886,13 +840,28 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       color: var(--text);
-      font-size: 14px;
+      font-size: 16px !important;
       outline: none;
     }
 
     .text-input:focus, .select-input:focus { border-color: var(--emerald); }
+
+    .custom-ex-box {
+      background: var(--surface-2);
+      border: 1px solid var(--emerald-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .custom-ex-row {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 8px;
+      margin-top: 8px;
+    }
 
     .toggle-row {
       display: flex;
@@ -908,11 +877,7 @@
 
     .toggle-row input { width: 18px; height: 18px; accent-color: var(--emerald); }
 
-    .option-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .option-card {
       background: var(--surface-2);
@@ -924,11 +889,7 @@
       cursor: pointer;
     }
 
-    .option-card.selected {
-      background: var(--emerald-dim);
-      border-color: var(--emerald);
-    }
-
+    .option-card.selected { background: var(--emerald-dim); border-color: var(--emerald); }
     .option-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
     .option-card span { font-size: 11.5px; color: var(--muted); }
 
@@ -976,17 +937,8 @@
       text-align: center;
     }
 
-    .stat-box .val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--emerald);
-    }
-
-    .stat-box .lbl {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .stat-box .val { font-size: 18px; font-weight: 800; color: var(--emerald); }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .chart-box {
       background: var(--surface-2);
@@ -1031,16 +983,13 @@
       text-align: center;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="appShell">
     <!-- Top Header -->
     <header class="topbar">
       <div class="topbar-row">
@@ -1103,26 +1052,24 @@
       </div>
     </main>
 
-    <!-- TAB 2: AI COACH -->
+    <!-- TAB 2: AI COACH (Static layout) -->
     <main id="tab-chat" class="hidden">
-      <div class="chat-container">
-        <div class="chat-topbar">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span class="chip indigo">✦ AI Kouč</span>
-            <span class="chip" id="chatSheetBadge">Živý Sheet</span>
-          </div>
-          <button class="link-btn" id="clearChatBtn">Vymazať chat</button>
+      <div class="chat-topbar">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="chip indigo">✦ AI Kouč</span>
+          <span class="chip" id="chatSheetBadge">Živý Sheet</span>
         </div>
-
-        <div class="quick-prompts" id="quickPrompts">
-          <button class="quick-chip" data-q="Navrhni mi dnešný tréning na základe posledných záznamov zo Sheetu.">⚡ Dnešný tréning</button>
-          <button class="quick-chip" data-q="Cítim ramená, uprav mi dnešný tréning na šetrnú verziu a priprav ho na načítanie.">🛡 Šetriť ramená</button>
-          <button class="quick-chip" data-q="Mám len 30 minút, priprav expresný tréning na načítanie do appky.">⏱ 30 min expres</button>
-          <button class="quick-chip" data-q="Zhodnoť môj progres za posledné 3 tréningy v Sheete a kde pridať váhu.">📈 Analýza progresu</button>
-        </div>
-
-        <div class="chat-messages" id="chatMessages"></div>
+        <button class="link-btn" id="clearChatBtn">Vymazať chat</button>
       </div>
+
+      <div class="quick-prompts" id="quickPrompts">
+        <button class="quick-chip" data-q="Navrhni mi dnešný tréning na základe posledných záznamov zo Sheetu.">⚡ Dnešný tréning</button>
+        <button class="quick-chip" data-q="Cítim ramená, poraď mi 1–2 bezpečné cviky na doplnenie do dnešného tréningu.">🛡 Doplniť cvik</button>
+        <button class="quick-chip" data-q="Mám len 30 minút, priprav expresný tréning na načítanie do appky.">⏱ 30 min expres</button>
+        <button class="quick-chip" data-q="Zhodnoť môj progres za posledné 3 tréningy v Sheete a kde pridať váhu.">📈 Progres</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
 
       <div class="chat-input-bar">
         <div class="chat-input-inner">
@@ -1220,18 +1167,38 @@
     </div>
   </div>
 
-  <!-- MODAL: Swap / Add Exercise -->
+  <!-- MODAL: Swap / Add Exercise (with Custom Exercise option) -->
   <div class="modal-backdrop" id="swapModal">
     <div class="modal">
       <div class="modal-header">
         <h3 class="modal-title" id="swapModalTitle">Vymeniť cvik</h3>
         <button class="icon-btn bordered" data-close="swapModal">✕</button>
       </div>
+
+      <div class="custom-ex-box">
+        <label class="field-label" style="margin-top:0; color:var(--emerald);">✦ Vlastný cvik (AI ho rozpozná podľa názvu)</label>
+        <input type="text" class="text-input" id="customExName" placeholder="Napr. Face pull, Hammer curl, Hip thrust..." autocomplete="off" />
+        <div class="custom-ex-row">
+          <select class="select-input" id="customExMuscle">
+            <option value="AUTO">Partia: Auto (AI)</option>
+            <option value="NOHY">NOHY</option>
+            <option value="CHRBÁT">CHRBÁT</option>
+            <option value="PRSIA">PRSIA</option>
+            <option value="RAMENÁ">RAMENÁ</option>
+            <option value="RUKY">RUKY</option>
+            <option value="BRUCHO">BRUCHO</option>
+          </select>
+          <input type="number" class="text-input" id="customExWeight" placeholder="kg" value="20" step="2.5" inputmode="decimal" />
+        </div>
+        <button class="btn btn-primary" id="addCustomExBtn" style="margin-top:10px; padding:10px;">+ Použiť vlastný cvik</button>
+      </div>
+
+      <label class="field-label" style="margin-top:6px;">Alebo vyber z tvojich odcvičených cvikov</label>
       <div id="swapList"></div>
     </div>
   </div>
 
-  <!-- MODAL: Settings (Google Sheet + AI Apps Script) -->
+  <!-- MODAL: Settings -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
@@ -1269,6 +1236,10 @@
   <script>
     (function () {
       'use strict';
+
+      // Block pinch-zoom and double-tap zoom gestures on iOS Safari
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
 
       const store = {
         get(key, fallback) {
@@ -1364,7 +1335,7 @@
         '  var systemText = [',
         '    "Si osobný fitness tréner v mobilnej appke iGainz. Odpovedaj po slovensky, stručne, vecne a priamo (používateľ je v posilňovni na mobile).",',
         '    "Vždy rešpektuj bolesť ramien a kolena podľa poznámok v denníku.",',
-        '    "AK používateľ požiada o vygenerovanie alebo úpravu tréningu, pridaj na koniec odpovede platný JSON blok v presnom tvare:",',
+        '    "AK používateľ požiada o vygenerovanie, úpravu alebo doplnenie cviku/tréningu, pridaj na koniec odpovede platný JSON blok v presnom tvare:",',
         '    "```workout_json",',
         '    "{\\"title\\":\\"Názov tréningu\\",\\"intensity\\":\\"RIR 2–3\\",\\"badges\\":[\\"Šetrenie ramien\\"],\\"exercises\\":[{\\"name\\":\\"Leg press\\",\\"muscle\\":\\"NOHY\\",\\"sets\\":3,\\"reps\\":12,\\"weight\\":100,\\"rir\\":\\"RIR 2\\",\\"note\\":\\"Sleduj koleno\\"}]}",',
         '    "```",',
@@ -1411,19 +1382,20 @@
       ].join('\n');
 
       const EXERCISE_LIBRARY = [
-        { id: 'leg_press', name: 'Leg press', muscle: 'NOHY', lastWeight: 117, lastInfo: '18.12.: 117 kg × 12/12/12', step: 5, shoulderRisk: false, kneeNote: 'Sleduj koleno' },
+        { id: 'leg_press', name: 'Leg press', muscle: 'NOHY', lastWeight: 120, lastInfo: '21.12.: 120 kg × 12/12/12', step: 5, shoulderRisk: false, kneeNote: 'Sleduj koleno' },
         { id: 'leg_curl', name: 'Leg curl', muscle: 'NOHY', lastWeight: 50, lastInfo: '14.12.: 50 kg × 13/13/13', step: 2.5, shoulderRisk: false },
-        { id: 'leg_ext', name: 'Leg extension', muscle: 'NOHY', lastWeight: 50, lastInfo: '18.12.: 50 kg × 12/12/12', step: 2.5, shoulderRisk: false, kneeNote: 'Sleduj koleno' },
-        { id: 'seated_row', name: 'Seated cable row', muscle: 'CHRBÁT', lastWeight: 27.3, lastInfo: '18.12.: 27,3 kg × 12/12', step: 2.5, shoulderRisk: false, note: 'Lakte pri tele' },
-        { id: 'lat_pulldown', name: 'Lat pulldown', muscle: 'CHRBÁT', lastWeight: 47.3, lastInfo: '9.12.: 47,3 kg × 3×10–12', step: 2.5, shoulderRisk: false },
+        { id: 'leg_ext', name: 'Leg extension', muscle: 'NOHY', lastWeight: 45, lastInfo: '21.12.: 45 kg × 12/12/12', step: 2.5, shoulderRisk: false, kneeNote: 'Sleduj koleno' },
+        { id: 'seated_row', name: 'Seated cable row', muscle: 'CHRBÁT', lastWeight: 40, lastInfo: '21.12.: 40 kg × 12/12/12', step: 2.5, shoulderRisk: false, note: 'Lakte pri tele' },
+        { id: 'lat_pulldown', name: 'Lat pulldown', muscle: 'CHRBÁT', lastWeight: 50, lastInfo: '21.12.: 50 kg × 10/10/10/10', step: 2.5, shoulderRisk: false },
+        { id: 'tbar_row', name: 'Chest-supported T-bar row', muscle: 'CHRBÁT', lastWeight: 40, lastInfo: '21.12.: 40 kg × 9/9/9', step: 2.5, shoulderRisk: false },
         { id: 'chest_row', name: 'Chest-supported row', muscle: 'CHRBÁT', lastWeight: 14, lastInfo: '18.12.: 10 kg × 12/12', step: 2, shoulderRisk: false },
         { id: 'incline_db', name: 'Incline dumbbell press', muscle: 'PRSIA', lastWeight: 28, lastInfo: '14.12.: 28 kg × 15/15/15', step: 2, shoulderRisk: true },
-        { id: 'chest_press', name: 'Chest press stroj', muscle: 'PRSIA', lastWeight: 58, lastInfo: '18.12.: 40 kg × 15/15', step: 2.5, shoulderRisk: true },
+        { id: 'chest_press', name: 'Chest press stroj', muscle: 'PRSIA', lastWeight: 40, lastInfo: '18.12.: 40 kg × 15/15', step: 2.5, shoulderRisk: true },
         { id: 'pec_deck', name: 'Pec deck', muscle: 'PRSIA', lastWeight: 45, lastInfo: '12.12.: 45 kg × 15/15', step: 2.5, shoulderRisk: true },
         { id: 'lateral_raises', name: 'Lateral raises', muscle: 'RAMENÁ', lastWeight: 5, lastInfo: '9.12.: 5 kg × 3×12–15', step: 1, shoulderRisk: true },
         { id: 'rear_delt', name: 'Rear delt fly', muscle: 'RAMENÁ', lastWeight: 27, lastInfo: '9.12.: 27 kg × 15/15/15', step: 2.5, shoulderRisk: true },
         { id: 'biceps_machine', name: 'Biceps curl stroj', muscle: 'RUKY', lastWeight: 35, lastInfo: '18.12.: 35 kg × 12/12', step: 2.5, shoulderRisk: false },
-        { id: 'triceps_rope', name: 'Triceps rope pushdown', muscle: 'RUKY', lastWeight: 15.8, lastInfo: '18.12.: 15,8 kg × 12/12/12', step: 1, shoulderRisk: false },
+        { id: 'triceps_rope', name: 'Triceps rope pushdown', muscle: 'RUKY', lastWeight: 25, lastInfo: '21.12.: 25 kg × 10/10', step: 1, shoulderRisk: false },
         { id: 'triceps_press', name: 'Triceps press stroj', muscle: 'RUKY', lastWeight: 68, lastInfo: '9.12.: 68 kg × 12/12', step: 2.5, shoulderRisk: false }
       ];
 
@@ -1453,13 +1425,13 @@
           badges: ['Šetrenie ramien', 'Sleduj koleno'],
           intensity: 'Ľahký / Deload (RIR 3–4)',
           exercises: [
-            { id: 'leg_press', name: 'Leg press', muscle: 'NOHY', plan: '2×12', targetWeight: 95, rir: 'RIR 3–4', lastInfo: 'Naposledy 18.12.: 117 kg × 12/12/12', note: 'Sleduj koleno', step: 5, sets: makeSets(2, 95, 12) },
-            { id: 'leg_curl', name: 'Leg curl', muscle: 'NOHY', plan: '2×12', targetWeight: 42.5, rir: 'RIR 3', lastInfo: 'Naposledy 14.12.: 50 kg × 13/13/13', note: '', step: 2.5, sets: makeSets(2, 42.5, 12) },
-            { id: 'leg_ext', name: 'Leg extension', muscle: 'NOHY', plan: '2×12', targetWeight: 40, rir: 'RIR 3', lastInfo: 'Naposledy 18.12.: 50 kg × 12/12/12', note: '', step: 2.5, sets: makeSets(2, 40, 12) },
-            { id: 'seated_row', name: 'Seated cable row', muscle: 'CHRBÁT', plan: '2×12', targetWeight: 27.3, rir: 'RIR 3–4', lastInfo: 'Naposledy 18.12.: 27,3 kg × 12/12', note: 'Lakte pri tele', step: 2.5, sets: makeSets(2, 27.3, 12) },
-            { id: 'lat_pulldown', name: 'Lat pulldown', muscle: 'CHRBÁT', plan: '2×12', targetWeight: 34, rir: 'RIR 4', lastInfo: 'Naposledy 9.12.: 47,3 kg × 3×10–12', note: 'Voliteľné – ak ťahá rameno, vynechaj', step: 2.5, sets: makeSets(2, 34, 12) },
-            { id: 'biceps_machine', name: 'Biceps curl stroj', muscle: 'RUKY', plan: '2×12', targetWeight: 30, rir: 'RIR 3', lastInfo: 'Naposledy 18.12.: 35 kg × 12/12', note: '', step: 2.5, sets: makeSets(2, 30, 12) },
-            { id: 'triceps_rope', name: 'Triceps rope pushdown', muscle: 'RUKY', plan: '2×12', targetWeight: 13, rir: 'RIR 3', lastInfo: 'Naposledy 18.12.: 15,8 kg × 12/12/12', note: '', step: 1, sets: makeSets(2, 13, 12) }
+            { id: 'leg_press', name: 'Leg press', muscle: 'NOHY', plan: '3×12', targetWeight: 120, rir: 'RIR 2–3', lastInfo: 'Naposledy 21.12.: 120 kg × 12/12/12', note: 'Sleduj koleno', step: 5, sets: makeSets(3, 120, 12) },
+            { id: 'leg_curl', name: 'Leg curl', muscle: 'NOHY', plan: '2×12', targetWeight: 45, rir: 'RIR 3', lastInfo: 'Naposledy 14.12.: 50 kg × 13/13/13', note: '', step: 2.5, sets: makeSets(2, 45, 12) },
+            { id: 'leg_ext', name: 'Leg extension', muscle: 'NOHY', plan: '3×12', targetWeight: 45, rir: 'RIR 3', lastInfo: 'Naposledy 21.12.: 45 kg × 12/12/12', note: '', step: 2.5, sets: makeSets(3, 45, 12) },
+            { id: 'seated_row', name: 'Seated cable row', muscle: 'CHRBÁT', plan: '3×12', targetWeight: 40, rir: 'RIR 2–3', lastInfo: 'Naposledy 21.12.: 40 kg × 12/12/12', note: 'Lakte pri tele', step: 2.5, sets: makeSets(3, 40, 12) },
+            { id: 'lat_pulldown', name: 'Lat pulldown', muscle: 'CHRBÁT', plan: '3×10', targetWeight: 50, rir: 'RIR 2–3', lastInfo: 'Naposledy 21.12.: 50 kg × 10/10/10/10', note: '', step: 2.5, sets: makeSets(3, 50, 10) },
+            { id: 'biceps_machine', name: 'Biceps curl stroj', muscle: 'RUKY', plan: '2×12', targetWeight: 35, rir: 'RIR 3', lastInfo: 'Naposledy 18.12.: 35 kg × 12/12', note: '', step: 2.5, sets: makeSets(2, 35, 12) },
+            { id: 'triceps_rope', name: 'Triceps rope pushdown', muscle: 'RUKY', plan: '2×10', targetWeight: 25, rir: 'RIR 3', lastInfo: 'Naposledy 21.12.: 25 kg × 10/10', note: '', step: 1, sets: makeSets(2, 25, 10) }
           ]
         };
       }
@@ -1474,7 +1446,7 @@
       let chatMessages = store.get(KEYS.CHAT, [
         {
           role: 'ai',
-          text: 'Čau! Som tvoj AI kouč napojený na tvoj živý Google Sheet. Pýtaj sa na zámeny cvikov, váhy alebo si nechaj rovno vygenerovať dnešný tréning.'
+          text: 'Čau! Som tvoj AI kouč napojený na tvoj živý Google Sheet. Pýtaj sa na zámeny cvikov, váhy alebo si nechaj doplniť cvik bez straty aktuálneho progresu.'
         }
       ]);
       let chatBusy = false;
@@ -1505,33 +1477,64 @@
           .replace(/"/g, '&quot;');
       }
 
-      function saveWorkoutState() {
-        store.set(KEYS.WORKOUT, workout);
-      }
-
-      function saveChatState() {
-        store.set(KEYS.CHAT, chatMessages.slice(-30));
-      }
+      function saveWorkoutState() { store.set(KEYS.WORKOUT, workout); }
+      function saveChatState() { store.set(KEYS.CHAT, chatMessages.slice(-30)); }
 
       function updateConnIndicator() {
         const dot = document.getElementById('connDot');
         const badge = document.getElementById('chatSheetBadge');
         if (scriptUrl && scriptUrl.startsWith('https://')) {
           dot.classList.add('connected');
-          if (badge) {
-            badge.textContent = '✓ Živý Sheet';
-            badge.className = 'chip emerald';
-          }
+          if (badge) { badge.textContent = '✓ Živý Sheet'; badge.className = 'chip emerald'; }
         } else {
           dot.classList.remove('connected');
-          if (badge) {
-            badge.textContent = '⚠ Nepripojené';
-            badge.className = 'chip amber';
-          }
+          if (badge) { badge.textContent = '⚠ Nepripojené'; badge.className = 'chip amber'; }
         }
       }
 
-      // Live Sheet Fetcher (two-way sync)
+      // Keep AI Coach static when iOS keyboard opens (no page jump, no zoom)
+      function syncChatViewport() {
+        if (activeTab !== 'chat') {
+          document.body.style.height = '';
+          document.body.classList.remove('kbd-open');
+          return;
+        }
+        const vv = window.visualViewport;
+        if (vv) {
+          document.body.style.height = vv.height + 'px';
+          const isKbd = vv.height < window.innerHeight - 120;
+          document.body.classList.toggle('kbd-open', isKbd);
+          if (window.scrollY !== 0) window.scrollTo(0, 0);
+        }
+        const msgs = document.getElementById('chatMessages');
+        if (msgs) msgs.scrollTop = msgs.scrollHeight;
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncChatViewport);
+        window.visualViewport.addEventListener('scroll', () => {
+          if (activeTab === 'chat' && window.scrollY !== 0) window.scrollTo(0, 0);
+        });
+      }
+
+      const chatInputEl = document.getElementById('chatInput');
+      chatInputEl.addEventListener('focus', () => {
+        if (activeTab === 'chat') {
+          window.scrollTo(0, 0);
+          setTimeout(syncChatViewport, 60);
+          setTimeout(syncChatViewport, 250);
+        }
+      });
+      chatInputEl.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (activeTab === 'chat') {
+            window.scrollTo(0, 0);
+            syncChatViewport();
+          }
+        }, 80);
+      });
+
+      // Live Sheet Fetcher
       async function fetchLiveSheet(silent) {
         if (!scriptUrl || !scriptUrl.startsWith('https://script.google.com/')) {
           if (!silent) showToast('Najprv nastav Apps Script URL v Nastaveniach');
@@ -1558,7 +1561,7 @@
             if (!silent) showToast('Načítaných ' + data.rows.length + ' záznamov zo Sheetu');
             return true;
           } else {
-            if (!silent) showToast('Apps Script nevrátil dáta (skontroluj nové nasadenie)');
+            if (!silent) showToast('Apps Script nevrátil dáta (skontroluj nasadenie)');
             return false;
           }
         } catch (err) {
@@ -1571,7 +1574,6 @@
         }
       }
 
-      // Parse live Sheet rows into grouped workout cards (newest first)
       function buildHistoryFromSheet() {
         const rows = (sheetCache && Array.isArray(sheetCache.rows)) ? sheetCache.rows : [];
         const groups = [];
@@ -1592,35 +1594,17 @@
           const key = date + '||' + title;
           let g = map.get(key);
           if (!g) {
-            g = {
-              id: 's_' + key,
-              date: date,
-              day: day,
-              title: title,
-              synced: true,
-              exercises: []
-            };
+            g = { id: 's_' + key, date, day, title, synced: true, exercises: [] };
             map.set(key, g);
             groups.push(g);
           }
-          g.exercises.push({
-            name: exName,
-            plan: plan,
-            weight: weight || '—',
-            reps: reps || '—',
-            intensity: intensity,
-            note: note
-          });
+          g.exercises.push({ name: exName, plan, weight: weight || '—', reps: reps || '—', intensity, note });
         });
 
-        // Newest workouts first
         groups.reverse();
-
-        // Prepend unsynced local workouts
         return [...localPending, ...groups];
       }
 
-      // Extract numeric weight from string like "28 kg jednoručky", "69,1 kg", "50 kg / 50 kg / 41 kg"
       function parseWeightNumber(raw) {
         const s = String(raw || '').toLowerCase().trim();
         if (!s || s === '—' || s === '-' || s.includes('neuved') || s.includes('vynech')) return null;
@@ -1639,7 +1623,6 @@
         return s;
       }
 
-      // Build progress map from live Sheet rows
       function buildProgressFromSheet() {
         const rows = (sheetCache && Array.isArray(sheetCache.rows)) ? sheetCache.rows : [];
         const seriesMap = {};
@@ -1649,13 +1632,11 @@
           const exName = normalizeExName(r[3]);
           const weightNum = parseWeightNumber(r[5]);
           if (!date || !exName || weightNum === null) return;
-
           const shortD = date.split('.').slice(0, 2).join('.');
           if (!seriesMap[exName]) seriesMap[exName] = [];
           seriesMap[exName].push({ d: shortD, fullDate: date, w: weightNum });
         });
 
-        // Also append any unsynced local workouts
         localPending.slice().reverse().forEach((h) => {
           const shortD = h.date.split('.').slice(0, 2).join('.');
           h.exercises.forEach((ex) => {
@@ -1668,6 +1649,39 @@
         });
 
         return seriesMap;
+      }
+
+      // Merge built-in library + any additional exercises from live Sheet
+      function getDynamicExerciseLibrary() {
+        const map = new Map();
+        EXERCISE_LIBRARY.forEach(item => map.set(item.name.toLowerCase(), { ...item }));
+        const rows = (sheetCache && Array.isArray(sheetCache.rows)) ? sheetCache.rows : [];
+        rows.forEach(r => {
+          const name = normalizeExName(r[3]);
+          if (!name) return;
+          const key = name.toLowerCase();
+          const w = parseWeightNumber(r[5]);
+          const date = String(r[0] || '').split('.').slice(0, 2).join('.');
+          const reps = String(r[6] || '').trim();
+          const existing = map.get(key);
+          if (existing) {
+            if (w !== null) {
+              existing.lastWeight = w;
+              existing.lastInfo = date + '.: ' + w + ' kg' + (reps ? ' × ' + reps : '');
+            }
+          } else {
+            map.set(key, {
+              id: 'sheet_' + key.replace(/[^a-z0-9]/g, '_'),
+              name: name,
+              muscle: 'SHEET',
+              lastWeight: w !== null ? w : 20,
+              lastInfo: date + '.: ' + (w !== null ? (w + ' kg') : '—') + (reps ? ' × ' + reps : ''),
+              step: 2.5,
+              shoulderRisk: false
+            });
+          }
+        });
+        return Array.from(map.values());
       }
 
       // Timer
@@ -1704,33 +1718,25 @@
       }
 
       function toggleTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-          renderTimer();
-        } else {
-          startTimer(false);
-        }
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; renderTimer(); }
+        else { startTimer(false); }
       }
 
       function resetTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
         timerRemaining = timerPresets[timerPresetIdx];
         renderTimer();
       }
 
-      // Progress bar
+      function countDoneSets() {
+        let done = 0;
+        workout.exercises.forEach(ex => ex.sets.forEach(s => { if (s.done) done++; }));
+        return done;
+      }
+
       function renderProgressBar() {
         let total = 0, done = 0;
-        workout.exercises.forEach(ex => {
-          ex.sets.forEach(s => {
-            total++;
-            if (s.done) done++;
-          });
-        });
+        workout.exercises.forEach(ex => ex.sets.forEach(s => { total++; if (s.done) done++; }));
         const pct = total ? Math.round((done / total) * 100) : 0;
         const estMin = Math.max(10, Math.round(total * 2.6));
         document.getElementById('setsDoneText').textContent = done + ' / ' + total + ' sérií';
@@ -1769,16 +1775,16 @@
               '<div class="set-row ' + (s.done ? 'done' : '') + '">' +
                 '<div class="set-idx">' + (sIdx + 1) + '</div>' +
                 '<div class="stepper">' +
-                  '<button class="step-btn" data-act="w-dec" data-ex="' + exIdx + '" data-set="' + sIdx + '">−</button>' +
+                  '<button type="button" class="step-btn" data-act="w-dec" data-ex="' + exIdx + '" data-set="' + sIdx + '">−</button>' +
                   '<input class="weight-input" type="number" step="0.5" inputmode="decimal" value="' + s.weight + '" data-act="w-inp" data-ex="' + exIdx + '" data-set="' + sIdx + '" />' +
-                  '<button class="step-btn" data-act="w-inc" data-ex="' + exIdx + '" data-set="' + sIdx + '">+</button>' +
+                  '<button type="button" class="step-btn" data-act="w-inc" data-ex="' + exIdx + '" data-set="' + sIdx + '">+</button>' +
                 '</div>' +
                 '<div class="stepper">' +
-                  '<button class="step-btn" data-act="r-dec" data-ex="' + exIdx + '" data-set="' + sIdx + '">−</button>' +
+                  '<button type="button" class="step-btn" data-act="r-dec" data-ex="' + exIdx + '" data-set="' + sIdx + '">−</button>' +
                   '<span class="reps-val">' + s.reps + '</span>' +
-                  '<button class="step-btn" data-act="r-inc" data-ex="' + exIdx + '" data-set="' + sIdx + '">+</button>' +
+                  '<button type="button" class="step-btn" data-act="r-inc" data-ex="' + exIdx + '" data-set="' + sIdx + '">+</button>' +
                 '</div>' +
-                '<button class="check-btn" data-act="done" data-ex="' + exIdx + '" data-set="' + sIdx + '" aria-label="Hotovo">' +
+                '<button type="button" class="check-btn" data-act="done" data-ex="' + exIdx + '" data-set="' + sIdx + '" aria-label="Hotovo">' +
                   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
                 '</button>' +
               '</div>';
@@ -1797,10 +1803,10 @@
                 noteHtml +
               '</div>' +
               '<div class="ex-actions">' +
-                '<button class="icon-btn bordered" data-act="swap" data-ex="' + exIdx + '" title="Vymeniť cvik">' +
+                '<button type="button" class="icon-btn bordered" data-act="swap" data-ex="' + exIdx + '" title="Vymeniť cvik">' +
                   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>' +
                 '</button>' +
-                '<button class="icon-btn bordered" data-act="del" data-ex="' + exIdx + '" title="Odstrániť cvik">' +
+                '<button type="button" class="icon-btn bordered" data-act="del" data-ex="' + exIdx + '" title="Odstrániť cvik">' +
                   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
                 '</button>' +
               '</div>' +
@@ -1808,8 +1814,8 @@
             '<div class="set-headers"><span>S</span><span>Váha (kg)</span><span>Opak.</span><span>OK</span></div>' +
             setsHtml +
             '<div class="add-set-row">' +
-              '<button class="link-btn emerald" data-act="add-set" data-ex="' + exIdx + '">+ Pridať sériu</button>' +
-              (ex.sets.length > 1 ? '<button class="link-btn" data-act="rem-set" data-ex="' + exIdx + '">− Odobrať sériu</button>' : '') +
+              '<button type="button" class="link-btn emerald" data-act="add-set" data-ex="' + exIdx + '">+ Pridať sériu</button>' +
+              (ex.sets.length > 1 ? '<button type="button" class="link-btn" data-act="rem-set" data-ex="' + exIdx + '">− Odobrať sériu</button>' : '') +
             '</div>';
 
           list.appendChild(card);
@@ -1866,12 +1872,20 @@
         }
       });
 
-      // Swap / Add Modal
+      // Swap / Add Modal with Custom Exercise support
       function openSwapModal(title) {
         document.getElementById('swapModalTitle').textContent = title;
+        document.getElementById('customExName').value = '';
+        document.getElementById('customExMuscle').value = 'AUTO';
+        document.getElementById('customExWeight').value = '20';
+        document.getElementById('addCustomExBtn').textContent = swapTargetIndex === null
+          ? '+ Pridať vlastný cvik'
+          : '⇄ Vymeniť za vlastný cvik';
+
         const wrap = document.getElementById('swapList');
         wrap.innerHTML = '';
-        EXERCISE_LIBRARY.forEach(item => {
+        const library = getDynamicExerciseLibrary();
+        library.forEach(item => {
           const btn = document.createElement('button');
           btn.className = 'swap-item';
           btn.innerHTML =
@@ -1909,6 +1923,41 @@
         openModal('swapModal');
       }
 
+      document.getElementById('addCustomExBtn').onclick = () => {
+        const name = document.getElementById('customExName').value.trim();
+        if (!name) {
+          showToast('Zadaj názov vlastného cviku');
+          return;
+        }
+        const muscleSel = document.getElementById('customExMuscle').value;
+        const wRaw = parseFloat(String(document.getElementById('customExWeight').value || '20').replace(',', '.'));
+        const weight = (!isNaN(wRaw) && wRaw >= 0) ? wRaw : 20;
+
+        const newEx = {
+          id: 'custom_' + Date.now(),
+          name: name,
+          muscle: muscleSel === 'AUTO' ? 'VLASTNÝ' : muscleSel,
+          plan: '3×12',
+          targetWeight: weight,
+          rir: 'RIR 2',
+          lastInfo: 'Vlastný cvik (AI ho rozpozná v denníku)',
+          note: '',
+          step: 2.5,
+          sets: makeSets(3, weight, 12)
+        };
+
+        if (swapTargetIndex === null) {
+          workout.exercises.push(newEx);
+          showToast('Pridaný vlastný cvik: ' + name);
+        } else {
+          workout.exercises[swapTargetIndex] = newEx;
+          showToast('Vymenené za: ' + name);
+        }
+        saveWorkoutState();
+        closeModal('swapModal');
+        renderWorkout();
+      };
+
       document.getElementById('addExerciseBtn').onclick = () => {
         swapTargetIndex = null;
         openSwapModal('Pridať cvik do tréningu');
@@ -1924,6 +1973,9 @@
       });
 
       document.getElementById('runGeneratorBtn').onclick = () => {
+        if (countDoneSets() > 0 && !window.confirm('Máš už zapísaný progres v dnešnom tréningu. Naozaj chceš vygenerovať nový tréning a nahradiť ho?')) {
+          return;
+        }
         const protectShoulders = document.getElementById('genProtectShoulders').checked;
         const protectKnee = document.getElementById('genProtectKnee').checked;
         const isDeload = document.getElementById('genIntensity').value === 'deload';
@@ -1940,10 +1992,10 @@
           ids = ['incline_db', 'chest_press', 'pec_deck', 'leg_press', 'leg_ext', 'leg_curl', 'triceps_rope'];
           title = 'Prsia + nohy + triceps';
         } else if (selectedFocus === 'pull_arms') {
-          ids = ['lat_pulldown', 'seated_row', 'chest_row', 'rear_delt', 'lateral_raises', 'biceps_machine', 'triceps_rope'];
+          ids = ['lat_pulldown', 'seated_row', 'tbar_row', 'rear_delt', 'lateral_raises', 'biceps_machine', 'triceps_rope'];
           title = 'Chrbát + ramená + ruky';
         } else {
-          ids = ['leg_press', 'seated_row', 'chest_row', 'biceps_machine', 'triceps_rope'];
+          ids = ['leg_press', 'seated_row', 'tbar_row', 'biceps_machine', 'triceps_rope'];
           title = 'Expresný tréning (30 min)';
         }
 
@@ -1997,7 +2049,7 @@
         showToast('Nový tréning vygenerovaný');
       };
 
-      // AI Chat
+      // AI Chat helpers
       function parseAiWorkout(text) {
         const match = text.match(/```workout_json\s*([\s\S]*?)```/i);
         if (!match) return { cleanText: text, workoutData: null };
@@ -2005,7 +2057,7 @@
         try {
           const parsed = JSON.parse(match[1].trim());
           if (parsed && Array.isArray(parsed.exercises) && parsed.exercises.length) {
-            return { cleanText: cleanText || 'Tréning je pripravený na načítanie:', workoutData: parsed };
+            return { cleanText: cleanText || 'Tréning / cviky pripravené:', workoutData: parsed };
           }
         } catch (e) {}
         return { cleanText: text, workoutData: null };
@@ -2031,7 +2083,62 @@
         return out || '<p></p>';
       }
 
-      function applyAiWorkout(wData) {
+      function mapAiExercises(aiExList) {
+        const libAll = getDynamicExerciseLibrary();
+        return aiExList.map((ex, idx) => {
+          const lib = libAll.find(x => x.name.toLowerCase() === String(ex.name || '').toLowerCase());
+          const setsCount = Math.max(1, Math.min(6, parseInt(ex.sets, 10) || 3));
+          const repsNum = Math.max(1, Math.min(50, parseInt(ex.reps, 10) || 12));
+          const wNum = parseFloat(String(ex.weight || 0).replace(',', '.')) || (lib ? lib.lastWeight : 20);
+          return {
+            id: lib ? lib.id : ('ai_' + idx + '_' + Date.now()),
+            name: ex.name || 'Cvik ' + (idx + 1),
+            muscle: (ex.muscle || (lib ? lib.muscle : 'AI CVIK')).toUpperCase(),
+            plan: setsCount + '×' + repsNum,
+            targetWeight: wNum,
+            rir: ex.rir || 'RIR 2',
+            lastInfo: lib ? ('Naposledy ' + lib.lastInfo) : 'Navrhnuté AI koučom',
+            note: ex.note || '',
+            step: lib ? lib.step : 2.5,
+            sets: makeSets(setsCount, wNum, repsNum)
+          };
+        });
+      }
+
+      // Append AI exercises WITHOUT erasing current logged progress
+      function appendAiWorkout(wData) {
+        const newExercises = mapAiExercises(wData.exercises);
+        const existingNames = new Set(workout.exercises.map(e => e.name.toLowerCase()));
+        let added = 0;
+
+        newExercises.forEach(ex => {
+          if (!existingNames.has(ex.name.toLowerCase())) {
+            workout.exercises.push(ex);
+            existingNames.add(ex.name.toLowerCase());
+            added++;
+          }
+        });
+
+        // If all suggested exercises already exist by name, append them anyway if user asked for variation
+        if (added === 0 && newExercises.length > 0) {
+          newExercises.forEach(ex => {
+            workout.exercises.push(ex);
+            added++;
+          });
+        }
+
+        saveWorkoutState();
+        renderWorkout();
+        switchTab('workout');
+        showToast('Doplnených ' + added + ' cvikov (progres zachovaný!)');
+      }
+
+      // Replace entire workout (with confirmation if progress exists)
+      function replaceAiWorkout(wData) {
+        const done = countDoneSets();
+        if (done > 0 && !window.confirm('Máš už odškrtnutých ' + done + ' sérií. Naozaj chceš nahradiť celý tréning a zmazať progres?')) {
+          return;
+        }
         const t = getTodayFormatted();
         workout = {
           date: t.date,
@@ -2039,29 +2146,12 @@
           title: wData.title || 'AI Tréning na mieru',
           badges: Array.isArray(wData.badges) ? wData.badges : [],
           intensity: wData.intensity || 'RIR 2–3',
-          exercises: wData.exercises.map((ex, idx) => {
-            const lib = EXERCISE_LIBRARY.find(x => x.name.toLowerCase() === String(ex.name || '').toLowerCase());
-            const setsCount = Math.max(1, Math.min(6, parseInt(ex.sets, 10) || 3));
-            const repsNum = Math.max(1, Math.min(50, parseInt(ex.reps, 10) || 12));
-            const wNum = parseFloat(String(ex.weight || 0).replace(',', '.')) || (lib ? lib.lastWeight : 20);
-            return {
-              id: lib ? lib.id : ('ai_' + idx + '_' + Date.now()),
-              name: ex.name || 'Cvik ' + (idx + 1),
-              muscle: (ex.muscle || (lib ? lib.muscle : 'CVIK')).toUpperCase(),
-              plan: setsCount + '×' + repsNum,
-              targetWeight: wNum,
-              rir: ex.rir || 'RIR 2',
-              lastInfo: lib ? ('Naposledy ' + lib.lastInfo) : 'Navrhnuté AI koučom',
-              note: ex.note || '',
-              step: lib ? lib.step : 2.5,
-              sets: makeSets(setsCount, wNum, repsNum)
-            };
-          })
+          exercises: mapAiExercises(wData.exercises)
         };
         saveWorkoutState();
         renderWorkout();
         switchTab('workout');
-        showToast('AI tréning načítaný do dnešného plánu!');
+        showToast('Celý tréning nahradený AI plánom');
       }
 
       function renderChat() {
@@ -2078,11 +2168,22 @@
             const parsed = parseAiWorkout(m.text);
             div.innerHTML = '<div class="chat-msg-text">' + formatChatHtml(parsed.cleanText) + '</div>';
             if (parsed.workoutData) {
-              const btn = document.createElement('button');
-              btn.className = 'chat-load-btn';
-              btn.innerHTML = '⚡ Načítať do dnešného tréningu (' + parsed.workoutData.exercises.length + ' cvikov)';
-              btn.onclick = () => applyAiWorkout(parsed.workoutData);
-              div.appendChild(btn);
+              const stack = document.createElement('div');
+              stack.className = 'chat-action-stack';
+
+              const appendBtn = document.createElement('button');
+              appendBtn.className = 'chat-load-btn';
+              appendBtn.innerHTML = '➕ Doplniť do tréningu (' + parsed.workoutData.exercises.length + ' cvikov · zachová progres)';
+              appendBtn.onclick = () => appendAiWorkout(parsed.workoutData);
+              stack.appendChild(appendBtn);
+
+              const replaceBtn = document.createElement('button');
+              replaceBtn.className = 'chat-load-btn secondary';
+              replaceBtn.innerHTML = '↻ Nahradiť celý dnešný tréning';
+              replaceBtn.onclick = () => replaceAiWorkout(parsed.workoutData);
+              stack.appendChild(replaceBtn);
+
+              div.appendChild(stack);
             }
           }
           wrap.appendChild(div);
@@ -2095,7 +2196,9 @@
           wrap.appendChild(loader);
         }
 
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        requestAnimationFrame(() => {
+          wrap.scrollTop = wrap.scrollHeight;
+        });
       }
 
       async function sendChatMessage(text) {
@@ -2111,7 +2214,8 @@
         chatMessages.push({ role: 'user', text: msg });
         saveChatState();
         chatBusy = true;
-        document.getElementById('chatInput').value = '';
+        chatInputEl.value = '';
+        chatInputEl.blur();
         document.getElementById('chatSendBtn').disabled = true;
         renderChat();
 
@@ -2158,8 +2262,8 @@
         }
       }
 
-      document.getElementById('chatSendBtn').onclick = () => sendChatMessage(document.getElementById('chatInput').value);
-      document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      document.getElementById('chatSendBtn').onclick = () => sendChatMessage(chatInputEl.value);
+      chatInputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           sendChatMessage(e.target.value);
@@ -2269,7 +2373,7 @@
         switchTab('history');
       };
 
-      // Render History Tab (Live Sheet + Pending)
+      // Render History Tab
       function renderHistory() {
         const wrap = document.getElementById('tab-history');
         const allWorkouts = buildHistoryFromSheet();
@@ -2286,7 +2390,7 @@
 
         if (!allWorkouts.length) {
           wrap.innerHTML = syncBarHtml +
-            '<section class="card"><p style="color:var(--muted); margin:0;">Zatiaľ nemáš načítané dáta zo Sheetu. Klikni na <strong>↻ Obnoviť</strong> (over, že si nasadil nový Apps Script s <code>getHistory</code>).</p></section>';
+            '<section class="card"><p style="color:var(--muted); margin:0;">Zatiaľ nemáš načítané dáta zo Sheetu. Klikni na <strong>↻ Obnoviť</strong>.</p></section>';
           document.getElementById('refreshHistBtn').onclick = () => fetchLiveSheet(false);
           return;
         }
@@ -2329,10 +2433,7 @@
         document.getElementById('refreshHistBtn').onclick = () => fetchLiveSheet(false);
         const moreBtn = document.getElementById('loadMoreHistBtn');
         if (moreBtn) {
-          moreBtn.onclick = () => {
-            historyLimit += 20;
-            renderHistory();
-          };
+          moreBtn.onclick = () => { historyLimit += 20; renderHistory(); };
         }
       }
 
@@ -2371,7 +2472,7 @@
         }
       });
 
-      // Render Progress Tab (Live Sheet)
+      // Render Progress Tab
       function renderProgress() {
         const wrap = document.getElementById('tab-progress');
         const seriesMap = buildProgressFromSheet();
@@ -2395,9 +2496,7 @@
           return;
         }
 
-        if (!seriesMap[selectedProgressEx]) {
-          selectedProgressEx = names[0];
-        }
+        if (!seriesMap[selectedProgressEx]) selectedProgressEx = names[0];
 
         const pts = seriesMap[selectedProgressEx];
         const weights = pts.map(p => p.w);
@@ -2406,7 +2505,6 @@
         const firstW = weights[0];
         const diff = Math.round((lastW - firstW) * 10) / 10;
 
-        // Show up to last 18 points cleanly in SVG
         const chartPts = pts.slice(-18);
         const cWeights = chartPts.map(p => p.w);
         const W = 340, H = 175, padL = 34, padR = 16, padT = 18, padB = 26;
@@ -2471,15 +2569,25 @@
       // Tabs
       function switchTab(tab) {
         activeTab = tab;
+        const isChat = tab === 'chat';
+        document.body.classList.toggle('chat-mode', isChat);
+        if (!isChat) {
+          document.body.style.height = '';
+          document.body.classList.remove('kbd-open');
+        }
         document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
-        document.getElementById('tab-chat').classList.toggle('hidden', tab !== 'chat');
+        document.getElementById('tab-chat').classList.toggle('hidden', !isChat);
         document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
         document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
         document.getElementById('progressBarWrap').classList.toggle('hidden', tab !== 'workout');
         document.querySelectorAll('.nav-item').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === tab);
         });
-        if (tab === 'chat') renderChat();
+        if (isChat) {
+          window.scrollTo(0, 0);
+          renderChat();
+          syncChatViewport();
+        }
         if (tab === 'history') {
           renderHistory();
           if (scriptUrl && (!sheetCache.rows || !sheetCache.rows.length)) fetchLiveSheet(true);
@@ -2544,7 +2652,7 @@
             document.getElementById('connStatusBox').textContent = '⚠ Spojenie prebehlo, ale odpoveď je neočakávaná.';
           }
         } catch (err) {
-          document.getElementById('connStatusBox').textContent = '✓ URL uložená. Over nové nasadenie Apps Scriptu (prístup: Ktokoľvek).';
+          document.getElementById('connStatusBox').textContent = '✓ URL uložená. Over nasadenie Apps Scriptu (prístup: Ktokoľvek).';
           showToast('URL uložená');
         }
       };
