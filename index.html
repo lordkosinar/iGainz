@@ -66,12 +66,10 @@
       -webkit-text-size-adjust: 100%;
     }
 
+    html.chat-mode,
     body.chat-mode {
       overflow: hidden;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      overscroll-behavior: none;
     }
 
     .app-shell {
@@ -85,7 +83,11 @@
     }
 
     body.chat-mode .app-shell {
-      height: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       min-height: 0;
       display: flex;
       flex-direction: column;
@@ -694,6 +696,7 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
@@ -1763,20 +1766,55 @@
         }
       }
 
-      // Static AI Coach viewport handling
+      // Static AI Coach viewport handling (keeps bottom-nav flush with screen bottom)
       function syncChatViewport() {
+        const appShellEl = document.getElementById('appShell');
+        const tabChatEl = document.getElementById('tab-chat');
+        const navEl = document.querySelector('.bottom-nav');
+
         if (activeTab !== 'chat') {
           document.body.style.height = '';
           document.body.classList.remove('kbd-open');
+          if (appShellEl) {
+            appShellEl.style.top = '';
+            appShellEl.style.height = '';
+            appShellEl.style.bottom = '';
+          }
+          if (tabChatEl) tabChatEl.style.paddingBottom = '';
           return;
         }
+
         const vv = window.visualViewport;
-        if (vv) {
-          document.body.style.height = vv.height + 'px';
-          const isKbd = vv.height < window.innerHeight - 120;
-          document.body.classList.toggle('kbd-open', isKbd);
-          if (window.scrollY !== 0) window.scrollTo(0, 0);
+        const baselineH = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+        const isKbd = Boolean(
+          vv && (document.activeElement === chatInputEl
+            ? vv.height < baselineH - 100
+            : vv.height < baselineH - 160)
+        );
+
+        document.body.style.height = '';
+        document.body.classList.toggle('kbd-open', isKbd);
+
+        if (isKbd && vv) {
+          if (appShellEl) {
+            appShellEl.style.top = vv.offsetTop + 'px';
+            appShellEl.style.height = vv.height + 'px';
+            appShellEl.style.bottom = 'auto';
+          }
+          if (tabChatEl) tabChatEl.style.paddingBottom = '';
+        } else {
+          if (appShellEl) {
+            appShellEl.style.top = '';
+            appShellEl.style.height = '';
+            appShellEl.style.bottom = '';
+          }
+          if (tabChatEl && navEl) {
+            const navH = Math.ceil(navEl.getBoundingClientRect().height);
+            tabChatEl.style.paddingBottom = navH > 0 ? (navH + 'px') : '';
+          }
         }
+
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
         const msgs = document.getElementById('chatMessages');
         if (msgs) msgs.scrollTop = msgs.scrollHeight;
       }
@@ -1787,6 +1825,9 @@
           if (activeTab === 'chat' && window.scrollY !== 0) window.scrollTo(0, 0);
         });
       }
+      window.addEventListener('resize', () => {
+        if (activeTab === 'chat') syncChatViewport();
+      });
 
       const chatInputEl = document.getElementById('chatInput');
       chatInputEl.addEventListener('focus', () => {
@@ -3047,10 +3088,10 @@
       function switchTab(tab) {
         activeTab = tab;
         const isChat = tab === 'chat';
+        document.documentElement.classList.toggle('chat-mode', isChat);
         document.body.classList.toggle('chat-mode', isChat);
         if (!isChat) {
-          document.body.style.height = '';
-          document.body.classList.remove('kbd-open');
+          syncChatViewport();
         }
         document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
         document.getElementById('tab-chat').classList.toggle('hidden', !isChat);
