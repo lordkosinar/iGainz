@@ -1,0 +1,4171 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="iGainz" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#080c14" />
+  <title>iGainz PRO – Osobný tréningový denník</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <script>
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
+  </script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1623;
+      --surface-2: #151e2e;
+      --surface-3: #1c273b;
+      --border: #223047;
+      --text: #f3f6fc;
+      --muted: #8fa0bc;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    input, textarea, select, .chat-msg-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Prevent iOS Safari auto-zoom on focus (requires >= 16px) */
+    input, textarea, select {
+      font-size: 16px !important;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overscroll-behavior-y: none;
+      min-height: 100%;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    html.chat-mode,
+    body.chat-mode {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* Appka na ploche iPhonu: stránka musí ostať vysoká ako displej, inak iOS posunie spodné menu vyššie a pod ním ostane čierny pruh */
+    html.standalone.chat-mode,
+    html.standalone body.chat-mode {
+      overflow: visible;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 96px);
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    body.chat-mode .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+
+    html.standalone body.chat-mode .app-shell { height: 100vh; }
+
+    html.standalone body.chat-mode.kbd-open { min-height: 0; }
+
+    body.chat-mode.kbd-open .app-shell {
+      position: fixed;
+      left: 0;
+      right: 0;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 12, 20, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      margin: 0 -14px 12px;
+      padding: 10px 14px 12px;
+      border-bottom: 1px solid rgba(34, 48, 71, 0.65);
+      flex-shrink: 0;
+    }
+
+    body.chat-mode .topbar {
+      position: static;
+      margin-bottom: 6px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .pro-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      color: #a5b4fc;
+      border: 1px solid var(--border);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    .icon-btn.bordered {
+      background: var(--surface-2);
+      border-color: var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+    }
+
+    .icon-btn.has-note {
+      color: #fcd34d;
+      border-color: var(--amber-border);
+      background: var(--amber-dim);
+    }
+
+    .settings-wrap { position: relative; }
+
+    .status-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 2px var(--surface-2);
+    }
+
+    .status-dot.connected { background: var(--emerald); }
+    .status-dot.error { background: var(--red); }
+
+    /* Progress bar */
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .progress-meta strong { color: var(--emerald); font-weight: 700; }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #10b981, #34d399);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card.locked-header {
+      border-color: var(--emerald-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.11) 0%, var(--surface) 100%);
+    }
+
+    .card.locked-ex {
+      opacity: 0.78;
+    }
+
+    .locked-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .edit-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .workout-date {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-bottom: 4px;
+    }
+
+    .workout-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .chip.amber {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .chip.emerald {
+      background: var(--emerald-dim);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .chip.indigo {
+      background: var(--indigo-dim);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
+
+    .btn-primary { background: var(--emerald); color: #032217; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-amber { background: var(--amber-dim); color: #fcd34d; border: 1px solid var(--amber-border); }
+    .btn-danger { background: var(--red-dim); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
+
+    .header-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Date picker chips in Generator */
+    .date-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .date-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .date-chip span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .date-chip.selected {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    /* Sync bar */
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+
+    .sync-meta { font-size: 12px; color: var(--muted); min-width: 0; }
+    .sync-meta strong { color: var(--text); display: block; font-size: 12.5px; }
+
+    /* Exercise card */
+    .ex-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ex-title-wrap { min-width: 0; flex: 1; }
+    .ex-top-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .ex-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--surface-3);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ex-name { font-size: 16px; font-weight: 750; color: var(--text); }
+
+    .muscle-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      color: #93c5fd;
+    }
+
+    .ex-plan { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--emerald); }
+    .ex-last { margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+    .ex-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+      cursor: pointer;
+    }
+
+    .note-editor-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .note-editor-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .ex-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+    /* Sets table */
+    .set-headers {
+      display: grid;
+      grid-template-columns: 20px 1fr 98px 40px;
+      gap: 6px;
+      padding: 8px 4px 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .set-headers span:first-child { text-align: left; }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 20px 1fr 98px 40px;
+      gap: 6px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .set-row.done {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--emerald-border);
+    }
+
+    .set-row.locked-row {
+      pointer-events: none;
+    }
+
+    .set-idx { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      touch-action: manipulation;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-3);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .step-btn:active { background: var(--emerald); color: #032217; }
+    .step-btn:disabled { opacity: 0.3; }
+
+    .weight-input {
+      width: 100%;
+      min-width: 38px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px !important;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      padding: 0;
+    }
+
+    .reps-val {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 26px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .check-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .set-row.done .check-btn {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #032217;
+    }
+
+    .add-set-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+
+    .link-btn.emerald { color: var(--emerald); }
+
+    /* AI Chat Tab */
+    #tab-chat {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: calc(76px + var(--safe-bottom));
+    }
+
+    body.kbd-open #tab-chat { padding-bottom: 4px; }
+    /* Pri písaní ostane len rozhovor, políčko a klávesnica */
+    body.kbd-open .bottom-nav,
+    body.kbd-open .topbar,
+    body.kbd-open .quick-prompts { display: none; }
+
+    .chat-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .quick-prompts::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chip:active { border-color: var(--emerald); color: var(--emerald); }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 0 12px;
+    }
+
+    .chat-bubble {
+      max-width: 90%;
+      padding: 11px 13px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.48;
+      word-wrap: break-word;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--emerald);
+      color: #032217;
+      font-weight: 600;
+      border-bottom-right-radius: 5px;
+    }
+
+    .chat-bubble.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 5px;
+    }
+
+    .chat-bubble.ai p { margin: 0 0 8px; }
+    .chat-bubble.ai p:last-child { margin-bottom: 0; }
+    .chat-bubble.ai ul, .chat-bubble.ai ol { margin: 4px 0 8px; padding-left: 18px; }
+    .chat-bubble.ai li { margin-bottom: 3px; }
+
+    .chat-action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chat-load-btn {
+      width: 100%;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .chat-load-btn:active { background: var(--emerald); color: #032217; }
+
+    .chat-load-btn.secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 10px;
+    }
+
+    .chat-input-bar {
+      flex-shrink: 0;
+      padding: 6px 0 10px;
+    }
+
+    .chat-input-inner {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-limit {
+      flex-shrink: 0;
+      margin: 8px 0 10px;
+      padding: 12px 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--amber-border);
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .chat-limit strong { display: block; margin-bottom: 2px; }
+
+    .chat-textarea {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px !important;
+      resize: none;
+      max-height: 150px;
+      overflow-y: hidden;
+      outline: none;
+      line-height: 1.35;
+    }
+
+    .chat-textarea:focus { border-color: var(--emerald); }
+
+    .chat-send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      border: none;
+      background: var(--emerald);
+      color: #032217;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-send-btn:disabled { opacity: 0.45; }
+
+    .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Spodné menu: voľne plávajúca sklenená kapsula, obsah prechádza popod ňu */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(12px, calc(var(--safe-bottom) - 12px));
+      z-index: 40;
+      padding: 0 18px;
+      pointer-events: none;
+    }
+
+    .bottom-nav-inner {
+      --tab: 0;
+      --tabs: 4;
+      position: relative;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 4px;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      border-radius: 999px;
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.08)), rgba(20, 28, 42, 0.56);
+      -webkit-backdrop-filter: blur(18px) saturate(190%);
+      backdrop-filter: blur(18px) saturate(190%);
+      box-shadow:
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0.5px rgba(255, 255, 255, 0.12),
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Sklenená bublina pod vybranou kartou */
+    .bottom-nav-inner::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / var(--tabs));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), inset 0 1px 0.5px rgba(255, 255, 255, 0.22);
+      transform: translateX(calc(var(--tab) * 100%));
+      transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.5, 1);
+    }
+
+    .nav-item {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.86);
+      border-radius: 999px;
+      padding: 8px 4px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .nav-item.active { color: var(--emerald); }
+
+    @media (prefers-reduced-motion: reduce) { .bottom-nav-inner::before { transition: none; } }
+    @media (prefers-reduced-transparency: reduce) { .bottom-nav-inner { background: var(--surface-2); } }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 14, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      padding-bottom: calc(18px + var(--safe-bottom));
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 800; margin: 0; }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 0 6px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 16px !important;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .text-input:focus, .select-input:focus { border-color: var(--emerald); }
+
+    .custom-ex-box {
+      background: var(--surface-2);
+      border: 1px solid var(--emerald-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .custom-ex-row {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .toggle-row input { flex: none; width: 18px; height: 18px; accent-color: var(--emerald); }
+
+    .coach-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .coach-box ul { margin: 2px 0 8px; padding-left: 18px; }
+    .coach-box ul:last-child { margin-bottom: 0; }
+    .coach-box p { margin: 0 0 8px; }
+    .coach-box p:last-child { margin-bottom: 0; }
+
+    .muscle-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    .muscle-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .muscle-chip[aria-pressed="true"] { background: var(--emerald-dim); border-color: var(--emerald); color: var(--text); font-weight: 700; }
+
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .option-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .option-card.selected { background: var(--emerald-dim); border-color: var(--emerald); }
+    .option-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .option-card span { font-size: 11.5px; color: var(--muted); }
+
+    .swap-item {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .swap-item:active { border-color: var(--emerald); }
+
+    /* History & Progress */
+    .history-ex {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(34, 48, 71, 0.55);
+      font-size: 13px;
+    }
+
+    .history-ex:last-child { border-bottom: none; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box .val { font-size: 17px; font-weight: 800; color: var(--emerald); }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .chart-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px 8px;
+      margin-top: 10px;
+    }
+
+    .code-box {
+      background: #05080f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #a7f3d0;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--safe-bottom) + 84px);
+      transform: translateX(-50%) translateY(20px);
+      background: #132033;
+      border: 1px solid var(--emerald-border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 650;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 90;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.has-action { pointer-events: auto; }
+    .toast-action {
+      background: none;
+      border: none;
+      color: var(--emerald);
+      font: inherit;
+      font-weight: 800;
+      padding: 4px 2px 4px 12px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .gate { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + var(--safe-bottom)); }
+    .gate-inner { max-width: 440px; margin: 0 auto; }
+    .gate p { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <span class="brand-name">iGainz</span>
+              <span class="pro-badge">PRO</span>
+            </div>
+            <div class="brand-sub">Osobný tréningový denník</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="settings-wrap">
+            <button class="icon-btn bordered" id="openSettingsBtn" aria-label="Nastavenia">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <span class="status-dot" id="connDot"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="progressBarWrap">
+        <div class="progress-meta">
+          <span><strong id="setsDoneText">0 / 14 sérií</strong> · <span id="estTimeText">~36 min</span></span>
+          <span id="setsPctText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: WORKOUT -->
+    <main id="tab-workout">
+      <section class="card" id="workoutHeaderCard"></section>
+      <div id="exerciseList"></div>
+      <div id="workoutFooterActions">
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn btn-secondary" id="addExerciseBtn">+ Pridať cvik</button>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-primary" id="finishWorkoutBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Dokončiť a uložiť tréning
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: AI COACH -->
+    <main id="tab-chat" class="hidden">
+      <div class="chat-topbar">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="chip indigo">✦ AI Kouč</span>
+          <span class="chip" id="chatBadge">Denník</span>
+        </div>
+        <button class="link-btn" id="clearChatBtn">Vymazať chat</button>
+      </div>
+
+      <div class="quick-prompts" id="quickPrompts">
+        <button class="quick-chip" data-q="Navrhni mi ďalší tréning na základe posledných záznamov v denníku.">⚡ Ďalší tréning</button>
+        <button class="quick-chip" data-q="Navrhni lepší cvik namiesto jedného z dnešných cvikov a vysvetli prečo.">⇄ Vymeniť cvik</button>
+        <button class="quick-chip" data-q="Poraď mi 1–2 cviky na doplnenie do dnešného tréningu.">➕ Doplniť cvik</button>
+        <button class="quick-chip" data-q="Mám len 30 minút, priprav expresný tréning na načítanie do appky.">⏱ 30 min expres</button>
+        <button class="quick-chip" data-q="Zhodnoť môj progres za posledné 3 tréningy a povedz, kde pridať váhu.">📈 Progres</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="chat-limit hidden" id="chatLimit" role="status">
+        <strong>AI Kouč je na dnes nedostupný</strong>
+        <span id="chatLimitText"></span>
+      </div>
+
+      <div class="chat-input-bar" id="chatInputBar">
+        <div class="chat-input-inner">
+          <textarea class="chat-textarea" id="chatInput" rows="1" placeholder="Napíš AI koučovi (vidí tvoj denník)..."></textarea>
+          <button class="chat-send-btn" id="chatSendBtn" aria-label="Odoslať">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: HISTORY -->
+    <main id="tab-history" class="hidden"></main>
+
+    <!-- TAB 4: PROGRESS -->
+    <main id="tab-progress" class="hidden"></main>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-tab="workout">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/></svg>
+        Tréning
+      </button>
+      <button class="nav-item" data-tab="chat">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        AI Kouč
+      </button>
+      <button class="nav-item" data-tab="history">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        História
+      </button>
+      <button class="nav-item" data-tab="progress">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        Progres
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Generator -->
+  <div class="modal-backdrop" id="genModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Vygenerovať ďalší tréning</h3>
+        <button class="icon-btn bordered" data-close="genModal">✕</button>
+      </div>
+
+      <label class="field-label" style="margin-top:0;">Na aký deň generujeme?</label>
+      <div class="date-chips" id="genDateChips"></div>
+      <input type="date" class="text-input" id="genDateInput" />
+
+      <label class="field-label">Zameranie tréningu</label>
+      <div class="option-grid" id="focusOptions"></div>
+      <button type="button" class="link-btn emerald" id="editPlanBtn" style="margin-top:8px;">Zmeniť zamerania a partie</button>
+
+      <label class="field-label">Ochrana kĺbov & intenzita</label>
+      <label class="toggle-row">
+        <div>
+          <strong style="font-size:13.5px; display:block;">Šetriť ramená</strong>
+          <span style="font-size:11.5px; color:var(--muted);">Vynechá tlaky, Pec deck a izolácie ramien</span>
+        </div>
+        <input type="checkbox" id="genProtectShoulders" />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <strong style="font-size:13.5px; display:block;">Šetriť koleno</strong>
+          <span style="font-size:11.5px; color:var(--muted);">Zníži váhy na nohách a pridá upozornenie</span>
+        </div>
+        <input type="checkbox" id="genProtectKnee" />
+      </label>
+
+      <label class="field-label">Intenzita</label>
+      <select class="select-input" id="genIntensity">
+        <option value="deload">Ľahký / Deload (RIR 3–4, -15 % váhy)</option>
+        <option value="normal">Štandardný progres (RIR 1–2)</option>
+      </select>
+
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="runGeneratorBtn">⚡ Vygenerovať tréning</button>
+        <button type="button" class="btn btn-secondary hidden" id="runPlainBtn" style="margin-top:8px;">Vygenerovať bez AI</button>
+        <p id="genAiHint" class="hidden" style="font-size:12px; color:var(--muted); margin:8px 2px 0;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Workout header (dátum, názov, intenzita) -->
+  <div class="modal-backdrop" id="metaModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Upraviť hlavičku tréningu</h3>
+        <button class="icon-btn bordered" data-close="metaModal">✕</button>
+      </div>
+      <label class="field-label" style="margin-top:0;">Dátum</label>
+      <input type="date" class="text-input" id="metaDate" />
+      <p id="metaDateHint" class="hidden" style="font-size:11.5px; color:var(--muted); margin:6px 2px 0;">Tréning už bol uložený, dátum sa preto nedá zmeniť.</p>
+      <label class="field-label">Názov</label>
+      <input type="text" class="text-input" id="metaTitle" autocomplete="off" />
+      <label class="field-label">Intenzita</label>
+      <select class="select-input" id="metaIntensity"></select>
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="saveMetaBtn">Uložiť</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Swap / Add Exercise (Live Search + Custom) -->
+  <div class="modal-backdrop" id="swapModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="swapModalTitle">Vymeniť cvik</h3>
+        <button class="icon-btn bordered" data-close="swapModal">✕</button>
+      </div>
+
+      <div class="custom-ex-box">
+        <label class="field-label" style="margin-top:0; color:var(--emerald);">✦ Hľadať alebo zadať vlastný cvik</label>
+        <input type="text" class="text-input" id="customExName" placeholder="Hľadaj cvik alebo napíš nový (napr. Face pull)..." autocomplete="off" />
+        <div class="custom-ex-row">
+          <select class="select-input" id="customExMuscle">
+            <option value="AUTO">Partia: Auto (AI)</option>
+          </select>
+          <input type="number" class="text-input" id="customExWeight" placeholder="kg" value="20" step="2.5" inputmode="decimal" />
+        </div>
+        <button type="button" class="btn btn-secondary hidden" id="askCoachSwapBtn" style="margin-top:10px; padding:10px;">✦ Poradiť náhradu s AI Koučom</button>
+        <button class="btn btn-primary" id="addCustomExBtn" style="margin-top:10px; padding:10px;">+ Použiť vlastný cvik</button>
+      </div>
+
+      <label class="field-label" style="margin-top:6px;" id="swapListLabel">Cviky</label>
+      <select class="select-input" id="swapMuscle" aria-label="Partia" style="margin-bottom:8px;"><option value="">Všetky partie</option></select>
+      <div id="swapList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Nastavenia</h3>
+        <button class="icon-btn bordered" data-close="settingsModal">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 4px;">Prihlásený: <strong id="setName" style="color:var(--text);"></strong></p>
+      <div id="connStatusBox" style="font-size:12.5px; color:var(--muted);"></div>
+
+      <div id="settingsProfile"></div>
+      <button class="btn btn-primary" id="saveProfileBtn" style="margin-top:12px;">Uložiť</button>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:grid; gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="exportBtn">Stiahnuť denník</button>
+        <button class="btn btn-secondary btn-sm" id="resetTodayBtn">Načítať predvolený tréning</button>
+        <button class="btn btn-secondary btn-sm" id="logoutBtn">Odhlásiť sa v tomto zariadení</button>
+        <button class="btn btn-danger btn-sm" id="deleteMeBtn">Zmazať môj denník a účet</button>
+      </div>
+
+      <div id="adminBox" class="hidden" style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+        <p id="aiKeyStatus" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;"></p>
+        <label class="field-label" style="margin-top:0;">Kamaráti</label>
+        <div id="adminUsers"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" class="text-input" id="newUserName" placeholder="Prezývka" autocomplete="off" />
+          <button class="btn btn-primary btn-sm" id="addUserBtn" style="width:auto; white-space:nowrap;">Vytvoriť kód</button>
+        </div>
+        <div id="newCodeBox" class="hidden custom-ex-box" style="margin:10px 0 0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prihlásenie a úvodný dotazník -->
+  <div class="gate hidden" id="loginGate">
+    <form class="gate-inner" id="loginForm">
+      <h1 class="workout-title">iGainz</h1>
+      <p id="loginHint">Najprv si appku pridaj na plochu a otvor ju odtiaľ. Potom zadaj svoj osobný kód.</p>
+      <input type="text" class="text-input" id="loginCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" />
+      <p id="loginError" style="color:#fca5a5; min-height:20px;"></p>
+      <button class="btn btn-primary" id="loginBtn" type="submit">Prihlásiť sa</button>
+    </form>
+  </div>
+  <div class="gate hidden" id="welcomeGate">
+    <form class="gate-inner" id="welcomeForm">
+      <h1 class="workout-title">Vitaj, <span id="welcomeName"></span></h1>
+      <div id="welcomeProfile"></div>
+      <label class="field-label">Tvoje údaje</label>
+      <p>Tréningy a poznámky sa ukladajú do databázy v EÚ. Správca appky sa k nim technicky vie dostať. Poznámky o bolesti sú údaje o zdraví, preto potrebujem tvoj súhlas. V Nastaveniach si môžeš denník kedykoľvek stiahnuť alebo zmazať.</p>
+      <label class="toggle-row"><span style="font-size:13px;">Súhlasím s uložením mojich tréningov a poznámok vrátane údajov o zdraví</span><input type="checkbox" id="consentBox" required /></label>
+      <button class="btn btn-primary" type="submit" style="margin-top:10px;">Začať</button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+
+      const store = {
+        get(key, fallback) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, JSON.stringify(val));
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+      };
+
+      const KEYS = {
+        WORKOUT: 'igainz_active_workout_v2',
+        LOCAL_PENDING: 'igainz_local_pending_v3',
+        LOG_CACHE: 'igainz_log_v1',
+        CODE: 'igainz_code_v1',
+        USER: 'igainz_user_v1',
+        CHAT: 'igainz_chat_v1',
+        PLAN_DIRTY: 'igainz_plan_dirty_v1'
+      };
+
+      const INTENSITY = {
+        deload: 'Ľahký / Deload (RIR 3–4)',
+        normal: 'Štandardný progres (RIR 1–2)'
+      };
+
+      const SK_DAYS = ['Nedeľa', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota'];
+      const SK_DAYS_SHORT = ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'];
+
+      function toIsoDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function fromIsoDate(iso) {
+        const parts = String(iso || '').split('-').map(Number);
+        if (parts.length === 3 && !parts.some(isNaN)) {
+          return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+        return new Date();
+      }
+
+      function formatDateObj(d) {
+        return {
+          iso: toIsoDate(d),
+          day: SK_DAYS[d.getDay()],
+          shortDay: SK_DAYS_SHORT[d.getDay()],
+          date: d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear()
+        };
+      }
+
+      function addDays(d, n) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+      }
+
+      function parseSkDateToObj(skStr) {
+        const parts = String(skStr || '').split('.').map(s => parseInt(s, 10));
+        if (parts.length === 3 && !parts.some(isNaN)) {
+          return new Date(parts[2], parts[1] - 1, parts[0]);
+        }
+        return new Date();
+      }
+
+      // Normalize dates like "02.11.2026" and "2.11.2026" to "2.11.2026"
+      function normalizeDateKey(str) {
+        const parts = String(str || '').trim().split('.').map(s => parseInt(s, 10));
+        if (parts.length === 3 && !parts.some(isNaN)) {
+          return parts[0] + '.' + parts[1] + '.' + parts[2];
+        }
+        return String(str || '').trim();
+      }
+
+      function dateValue(str) {
+        const p = normalizeDateKey(str).split('.').map(Number);
+        return p.length === 3 && !p.some(isNaN) ? p[2] * 10000 + p[1] * 100 + p[0] : 0;
+      }
+
+      function stripAccents(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      }
+
+      // Partie, z ktorých si používateľ skladá plán. Poradie určuje aj poradie cvikov v tréningu.
+      const MUSCLES = {
+        glutes: 'Zadok',
+        quads: 'Predné stehná',
+        hamstrings: 'Zadné stehná',
+        adductors: 'Vnútorné stehná',
+        abductors: 'Vonkajšie stehná',
+        calves: 'Lýtka',
+        back: 'Chrbát',
+        lower_back: 'Spodný chrbát',
+        chest: 'Prsia',
+        shoulders: 'Ramená',
+        biceps: 'Biceps',
+        triceps: 'Triceps',
+        abs: 'Brucho',
+        obliques: 'Šikmé brucho'
+      };
+      const LEG_MUSCLES = ['glutes', 'quads', 'hamstrings', 'adductors', 'abductors', 'calves'];
+      const BIG_MUSCLES = ['glutes', 'quads', 'hamstrings', 'back', 'chest', 'shoulders'];
+      const MAX_MUSCLES = 8;
+
+      // Databáza cvikov: [názov, ľahká začiatočná váha v kg, krok váhy, značky, poznámka]
+      // Značky: s = zaťažuje ramená, k = náročné na koleno, t = na čas, a = stroj s dopomocou.
+      // Generátor berie cviky v tomto poradí, preto sú na začiatku tie najvhodnejšie pre začiatočníka.
+      const EXERCISE_DB = {
+        glutes: [
+          ['Hip thrust machine', 20, 5], ['Cable glute kickback', 5, 2.5], ['Dumbbell Romanian deadlift', 6, 1],
+          ['Barbell hip thrust', 20, 5], ['Glute bridge', 0, 2.5], ['Glute kickback machine', 10, 2.5],
+          ['Step-up', 0, 1, 'k'], ['Bulgarian split squat', 0, 1, 'k'], ['Reverse lunge', 0, 1, 'k'],
+          ['Sumo squat', 8, 2, 'k'], ['Kettlebell swing', 8, 2], ['Single-leg glute bridge', 0, 2.5],
+          ['Smith machine hip thrust', 20, 5], ['Cable pull-through', 10, 2.5], ['Curtsy lunge', 0, 1, 'k'], ['Donkey kick', 0, 1]
+        ],
+        quads: [
+          ['Leg press', 40, 5], ['Leg extension', 20, 2.5], ['Goblet squat', 8, 2, 'k'], ['Hack squat', 20, 5, 'k'],
+          ['Smith machine squat', 20, 2.5, 'k'], ['Barbell back squat', 20, 2.5, 'k'], ['Walking lunge', 0, 1, 'k'],
+          ['Dumbbell split squat', 4, 1, 'k'], ['Front squat', 20, 2.5, 'k'], ['Pendulum squat', 10, 5, 'k'],
+          ['Bodyweight squat', 0, 1, 'k'], ['Single-leg press', 20, 5, 'k']
+        ],
+        hamstrings: [
+          ['Leg curl', 20, 2.5], ['Romanian deadlift', 20, 2.5], ['Seated leg curl', 20, 2.5], ['Lying leg curl', 15, 2.5],
+          ['Stiff-leg deadlift', 20, 2.5], ['Single-leg Romanian deadlift', 4, 1], ['Good morning', 20, 2.5],
+          ['Standing leg curl', 5, 2.5], ['Stability ball leg curl', 0, 1], ['Nordic hamstring curl', 0, 1, 'k']
+        ],
+        adductors: [
+          ['Hip adduction machine', 20, 2.5], ['Cable hip adduction', 5, 2.5], ['Side-lying hip adduction', 0, 1],
+          ['Copenhagen plank', 0, 1, 'kt', 'Opakovania = sekundy']
+        ],
+        abductors: [
+          ['Hip abduction machine', 20, 2.5], ['Cable hip abduction', 5, 2.5], ['Banded lateral walk', 0, 1],
+          ['Clamshell', 0, 1], ['Side-lying leg raise', 0, 1], ['Fire hydrant', 0, 1]
+        ],
+        calves: [
+          ['Seated calf raise', 15, 2.5], ['Standing calf raise', 20, 5], ['Leg press calf raise', 30, 5],
+          ['Dumbbell calf raise', 6, 1], ['Smith machine calf raise', 20, 2.5], ['Single-leg calf raise', 0, 1]
+        ],
+        back: [
+          ['Lat pulldown', 25, 2.5], ['Seated cable row', 20, 2.5, '', 'Lakte pri tele'], ['Chest-supported row', 6, 2],
+          ['Chest-supported T-bar row', 15, 2.5], ['One-arm dumbbell row', 8, 2], ['Close-grip lat pulldown', 25, 2.5],
+          ['Seated row machine', 20, 2.5], ['Assisted pull-up machine', 30, 5, 'a', 'Kilogramy = dopomoc stroja'],
+          ['Straight-arm pulldown', 10, 2.5], ['Pull-up', 0, 2.5], ['Chin-up', 0, 2.5], ['Barbell row', 20, 2.5],
+          ['T-bar row', 15, 2.5], ['Single-arm lat pulldown', 10, 2.5], ['Inverted row', 0, 1], ['Dumbbell pullover', 8, 2, 's'],
+          ['Dumbbell shrug', 10, 2], ['Barbell shrug', 20, 2.5]
+        ],
+        lower_back: [
+          ['Back extension', 0, 2.5], ['Back extension machine', 20, 2.5], ['Bird dog', 0, 1], ['Superman', 0, 1],
+          ['Deadlift', 30, 5], ['Trap bar deadlift', 30, 5], ['Sumo deadlift', 30, 5], ['Rack pull', 30, 5]
+        ],
+        chest: [
+          ['Chest press machine', 20, 2.5, 's'], ['Incline dumbbell press', 8, 2, 's'], ['Pec deck', 15, 2.5, 's'],
+          ['Dumbbell bench press', 8, 2, 's'], ['Barbell bench press', 20, 2.5, 's'], ['Cable fly', 5, 2.5, 's'],
+          ['Incline chest press machine', 15, 2.5, 's'], ['High to low cable fly', 5, 2.5, 's'], ['Low to high cable fly', 5, 2.5, 's'],
+          ['Dumbbell fly', 5, 1, 's'], ['Incline barbell bench press', 20, 2.5, 's'], ['Smith machine bench press', 20, 2.5, 's'],
+          ['Decline bench press', 20, 2.5, 's'], ['Push-up', 0, 1, 's'], ['Knee push-up', 0, 1, 's'], ['Chest dip', 0, 2.5, 's']
+        ],
+        shoulders: [
+          ['Shoulder press machine', 10, 2.5, 's'], ['Lateral raises', 3, 1, 's'], ['Rear delt fly', 10, 2.5, 's'],
+          ['Dumbbell shoulder press', 5, 1, 's'], ['Face pull', 10, 2.5, 's'], ['Cable lateral raise', 2.5, 1.25, 's'],
+          ['Lateral raise machine', 10, 2.5, 's'], ['Reverse pec deck', 10, 2.5, 's'], ['Arnold press', 5, 1, 's'],
+          ['Front raise', 3, 1, 's'], ['Barbell overhead press', 20, 2.5, 's'], ['Upright row', 10, 2.5, 's'],
+          ['Dumbbell rear delt fly', 3, 1, 's']
+        ],
+        biceps: [
+          ['Biceps curl machine', 10, 2.5], ['Dumbbell biceps curl', 6, 1], ['Hammer curl', 6, 1], ['Cable biceps curl', 10, 2.5],
+          ['Incline dumbbell curl', 4, 1], ['Preacher curl', 10, 2.5], ['EZ-bar curl', 10, 2.5], ['Barbell biceps curl', 10, 2.5],
+          ['Concentration curl', 4, 1], ['Rope hammer curl', 10, 2.5], ['Reverse curl', 10, 2.5]
+        ],
+        triceps: [
+          ['Triceps rope pushdown', 8, 1], ['Triceps press machine', 15, 2.5], ['Straight-bar triceps pushdown', 10, 2.5],
+          ['Overhead cable triceps extension', 8, 2.5, 's'], ['Dumbbell overhead triceps extension', 6, 1, 's'], ['Skull crusher', 10, 2.5],
+          ['Triceps kickback', 3, 1], ['Close-grip bench press', 20, 2.5, 's'], ['Bench dip', 0, 2.5, 's'], ['Triceps dip', 0, 2.5, 's']
+        ],
+        abs: [
+          ['Cable crunch', 15, 2.5], ['Plank', 0, 1, 't', 'Opakovania = sekundy'], ['Ab crunch machine', 15, 2.5], ['Dead bug', 0, 1],
+          ['Crunch', 0, 1], ['Lying leg raise', 0, 1], ['Reverse crunch', 0, 1], ['Hanging knee raise', 0, 1],
+          ['Hanging leg raise', 0, 1], ['Mountain climber', 0, 1], ['Ab wheel rollout', 0, 1, 's'], ['Sit-up', 0, 1], ['V-up', 0, 1]
+        ],
+        obliques: [
+          ['Pallof press', 5, 2.5], ['Side plank', 0, 1, 't', 'Opakovania = sekundy'], ['Russian twist', 0, 1], ['Cable woodchopper', 5, 2.5],
+          ['Bicycle crunch', 0, 1], ['Dumbbell side bend', 6, 1], ['Heel touch', 0, 1], ['Torso rotation machine', 15, 2.5]
+        ]
+      };
+
+      // lastWeight je len ľahký štart pre cvik, ktorý používateľ ešte nemá v denníku
+      const EXERCISE_LIBRARY = Object.entries(EXERCISE_DB).flatMap(([group, rows]) =>
+        rows.map(([name, lastWeight, step, flags, note]) => ({
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+          name, group, muscle: MUSCLES[group].toUpperCase(), lastWeight, step,
+          shoulderRisk: (flags || '').includes('s'),
+          kneeRisk: (flags || '').includes('k'),
+          timed: (flags || '').includes('t'),
+          assisted: (flags || '').includes('a'),
+          note: note || ''
+        })));
+
+      const lastLine = item => item.lastInfo ? 'Naposledy ' + item.lastInfo : 'Prvýkrát: začni zľahka a váhu si uprav';
+
+      const MAX_REPS = 200;
+
+      function makeSets(count, weight, reps) {
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push({ weight: weight, reps: reps, done: false });
+        }
+        return arr;
+      }
+
+      function newSessionId() {
+        return 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // Núdzový tréning, keď pri šetrení ramien nezostane v pláne žiadny cvik
+      const FALLBACK_EXERCISES = ['Leg press', 'Leg curl', 'Seated cable row', 'Biceps curl machine', 'Triceps rope pushdown'];
+
+      const libItem = name => EXERCISE_LIBRARY.find(x => x.name === name);
+      const userPlan = () => (me && me.settings && me.settings.plan) || [];
+      const needsPlan = () => !userPlan().length;
+
+      // Koľko cvikov dostane každá partia: najprv po jednom, zvyšok prednostne veľké partie
+      function exerciseQuota(groups) {
+        const quota = {};
+        groups.forEach(g => { quota[g] = 1; });
+        const target = Math.max(groups.length, [0, 4, 6][groups.length] || 7);
+        const cap = g => (groups.length === 1 ? 4 : BIG_MUSCLES.includes(g) ? 3 : 2);
+        const order = groups.filter(g => BIG_MUSCLES.includes(g)).concat(groups.filter(g => !BIG_MUSCLES.includes(g)));
+        let total = groups.length;
+        for (let added = true; added && total < target;) {
+          added = false;
+          order.forEach(g => {
+            if (total < target && quota[g] < cap(g)) { quota[g]++; total++; added = true; }
+          });
+        }
+        return quota;
+      }
+
+      // Koľkokrát používateľ cvičil jednotlivé cviky za posledné 4 mesiace
+      function exerciseCounts() {
+        const since = dateValue(formatDateObj(addDays(new Date(), -120)).date);
+        const counts = new Map();
+        allRows().forEach(r => {
+          if (dateValue(r[0]) < since || isSkippedOrUnloggedRow(r[5], r[6])) return;
+          const name = normalizeExName(r[3]);
+          counts.set(name, (counts.get(name) || 0) + 1);
+        });
+        return counts;
+      }
+
+      // Cviky zamerania: uložené v pláne sa opakujú. Len partii bez cviku sa vyberú nové,
+      // najprv tie, ktoré používateľ cvičí najčastejšie, potom podľa poradia v databáze.
+      function focusPlan(index, protectShoulders, protectKnee) {
+        const focus = userPlan()[index];
+        if (!focus) return { title: 'Tréning', names: FALLBACK_EXERCISES, dropped: [], skipped: [] };
+        const allowed = x => !(protectShoulders && x.shoulderRisk);
+        const saved = focus.exercises || [];
+        const names = saved.filter(n => !libItem(n) || allowed(libItem(n)));
+        const chosen = Object.keys(MUSCLES).filter(g => focus.muscles.includes(g));
+        const groups = chosen.filter(g => EXERCISE_LIBRARY.some(x => x.group === g && allowed(x)));
+        const missing = groups.filter(g => !names.some(n => libItem(n) && libItem(n).group === g));
+        const quota = exerciseQuota(groups);
+        const counts = exerciseCounts();
+        missing.forEach(g => {
+          const count = x => counts.get(x.name) || 0;
+          EXERCISE_LIBRARY.filter(x => x.group === g && allowed(x))
+            .sort((a, b) => (protectKnee ? a.kneeRisk - b.kneeRisk : 0) || count(b) - count(a))
+            .slice(0, quota[g])
+            .forEach(x => names.push(x.name));
+        });
+        return { title: focus.name, names, dropped: chosen.filter(g => !groups.includes(g)), skipped: saved.filter(n => !names.includes(n)) };
+      }
+
+      // Po tréningu si zameranie zapamätá svoje cviky, aby sa nabudúce opakovali
+      function rememberExercises() {
+        const plan = userPlan();
+        const index = plan.findIndex(f => f.name === workout.focusName);
+        if (index === -1 || !workout.planNames) return;
+        const focus = plan[index];
+        const hasList = Boolean(focus.exercises && focus.exercises.length);
+        const names = [...new Set(workout.exercises.map(ex => normalizeExName(ex.name)))];
+        const changed = names.slice().sort().join('|') !== workout.planNames.slice().sort().join('|');
+        // Tréning so šetrením ramien je neúplný, preto sa podľa neho prvý zoznam nezostavuje
+        if (hasList ? !changed : workout.planPartial) return;
+        if (hasList && !window.confirm('V tréningu máš iné cviky ako v pláne „' + focus.name + '“.\n\nOK = opakovať ich aj nabudúce\nZrušiť = zmena len pre dnešok')) return;
+        const exercises = names.concat((workout.planSkipped || []).filter(n => !names.includes(n))).slice(0, 20);
+        workout.planNames = names;
+        store.set(KEYS.PLAN_DIRTY, true);
+        setMe({ ...me, settings: { ...me.settings, plan: plan.map((f, i) => (i === index ? { ...f, exercises } : f)) } });
+        pushPlan();
+      }
+
+      // Bez signálu ostane zmena plánu v mobile a odošle sa neskôr
+      async function pushPlan() {
+        if (!store.get(KEYS.PLAN_DIRTY, false)) return;
+        const sent = JSON.stringify(userPlan());
+        try {
+          const data = await api('PUT', 'settings', me.settings);
+          if (JSON.stringify(userPlan()) !== sent) return;
+          store.set(KEYS.PLAN_DIRTY, false);
+          setMe(data.user);
+        } catch (e) {}
+      }
+
+      // Zamerania do generátora
+      function focusList() {
+        return userPlan().map((f, i) => ({ key: String(i), title: f.name, sub: f.muscles.map(m => MUSCLES[m]).join(', ') }));
+      }
+
+      // Nasleduje zameranie po tom, ktoré sa cvičilo naposledy
+      function nextFocus() {
+        const plan = userPlan();
+        const last = buildHistory().find(e => plan.some(f => f.name === e.title));
+        return last ? (plan.findIndex(f => f.name === last.title) + 1) % plan.length : 0;
+      }
+
+      function buildWorkout(opts) {
+        const plan = focusPlan(opts.focus, opts.shoulders, opts.knee);
+        const setsCount = opts.deload ? 2 : 3;
+        const badges = [];
+        if (opts.shoulders) badges.push('Šetrenie ramien');
+        if (opts.knee) badges.push('Sleduj koleno');
+        const dynLib = getDynamicExerciseLibrary();
+        return {
+          sessionId: newSessionId(),
+          date: opts.date.date,
+          day: opts.date.day,
+          title: plan.title,
+          focusName: plan.title,
+          planNames: plan.names.slice(),
+          planSkipped: plan.skipped,
+          planPartial: plan.dropped.length > 0,
+          badges: badges,
+          intensity: opts.deload ? INTENSITY.deload : INTENSITY.normal,
+          locked: false,
+          editingSaved: false,
+          wasSaved: false,
+          savedAt: null,
+          exercises: plan.names.map(name => {
+            const lib = dynLib.find(x => x.name.toLowerCase() === name.toLowerCase());
+            // Vlastný cvik, ktorý nie je v databáze ani v denníku
+            const base = lib || { id: 'custom_' + name, name, muscle: 'VLASTNÝ', lastWeight: 20, step: 2.5 };
+            const load = suggestLoad(base, opts.deload, opts.knee);
+            return {
+              id: base.id,
+              name: base.name,
+              muscle: base.muscle,
+              plan: setsCount + '×' + load.reps,
+              targetWeight: load.w,
+              rir: opts.deload ? 'RIR 3–4' : 'RIR 1–2',
+              lastInfo: lastLine(base) + (load.why ? ' → ' + load.why : ''),
+              note: (opts.knee && LEG_MUSCLES.includes(base.group)) ? 'Sleduj koleno' : (base.note || ''),
+              step: base.step,
+              sets: makeSets(setsCount, load.w, load.reps)
+            };
+          })
+        };
+      }
+
+      function createDefaultWorkout() {
+        const s = (me && me.settings) || {};
+        const opts = { shoulders: s.shoulders, knee: s.knee, deload: false, date: formatDateObj(new Date()) };
+        // Ak pri šetrení ramien nezostane v zameraní žiadny cvik, skúsi sa ďalšie z plánu
+        const first = nextFocus();
+        const usable = userPlan().map((f, i) => (first + i) % userPlan().length).find(i => focusPlan(i, s.shoulders, s.knee).names.length);
+        return buildWorkout({ ...opts, focus: usable });
+      }
+
+      // State
+      let activeTab = 'workout';
+      let localPending = store.get(KEYS.LOCAL_PENDING, []);
+      let logCache = store.get(KEYS.LOG_CACHE, { updatedAt: null, workouts: [] });
+      let workout = store.get(KEYS.WORKOUT, null); // predvolený sa doplní v časti Init
+      let connState = 'unknown'; // unknown | ok | error
+      let syncPromise = null;
+      let syncAgain = false;
+      let logLoading = false;
+      let code = store.get(KEYS.CODE, '');
+      let me = store.get(KEYS.USER, null);
+      let chatMessages = store.get(KEYS.CHAT, [
+        {
+          role: 'ai',
+          text: 'Čau! Som tvoj AI kouč a vidím tvoj denník. Pýtaj sa na zámeny cvikov, váhy alebo si nechaj doplniť cvik bez straty aktuálneho progresu.'
+        }
+      ]);
+      let chatBusy = false;
+      let selectedFocus = '0';
+      let selectedGenDateIso = toIsoDate(new Date());
+      let swapTargetIndex = null;
+      let openNoteEx = null; // referencia na cvik, nie index
+      let focusNote = false;
+      let progressMetric = 'max';
+      let selectedProgressEx = 'Incline dumbbell press';
+      let historyLimit = 15;
+
+      function showToast(msg, undo) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.toggle('has-action', Boolean(undo));
+        if (undo) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-action';
+          btn.textContent = 'Späť';
+          btn.onclick = () => {
+            el.classList.remove('show', 'has-action');
+            undo();
+          };
+          el.appendChild(btn);
+        }
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show', 'has-action'), undo ? 6000 : 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function saveWorkoutState() { store.set(KEYS.WORKOUT, workout); }
+      function saveChatState() { store.set(KEYS.CHAT, chatMessages.slice(-30)); }
+
+      // Vypnutý AI Kouč = v appke sa AI nikde nepoužije
+      const coachEnabled = () => Boolean(me && me.settings.coach);
+      // Denný limit AI: server posiela, koľko volaní dnes ostáva, o polnoci sa obnoví
+      const coachToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Bratislava' });
+      const coachSpent = () => coachEnabled() && me.coachLeft === 0 && me.coachDay === coachToday();
+      const aiOn = () => coachEnabled() && Boolean(me.coachReady) && !coachSpent();
+
+      function setCoachLeft(data) {
+        if (!me || data.coachLeft === undefined) return;
+        const before = coachSpent();
+        me = { ...me, coachLeft: data.coachLeft, coachLimit: data.coachLimit, coachDay: data.coachDay };
+        store.set(KEYS.USER, me);
+        if (before || !coachSpent()) return;
+        // Najprv nech doznie hlásenie o práve dokončenej akcii
+        setTimeout(() => {
+          if (!coachSpent()) return;
+          refreshReview();
+          if (activeTab !== 'chat') showToast('AI Kouč je na dnes nedostupný, limit ' + me.coachLimit + ' použití je vyčerpaný.');
+        }, 3200);
+      }
+
+      function updateConnIndicator() {
+        const dot = document.getElementById('connDot');
+        dot.classList.toggle('connected', connState === 'ok');
+        dot.classList.toggle('error', connState === 'error');
+        const badge = document.getElementById('chatBadge');
+        const ready = aiOn();
+        const spent = coachSpent();
+        badge.textContent = ready ? '✓ Vidí tvoj denník' : spent ? 'Dnes nedostupný' : 'Ešte nepripojený';
+        badge.className = 'chip ' + (ready ? 'emerald' : 'amber');
+        document.getElementById('chatLimit').classList.toggle('hidden', !spent);
+        document.getElementById('chatInputBar').classList.toggle('hidden', spent);
+        document.getElementById('quickPrompts').classList.toggle('hidden', spent);
+        if (spent) document.getElementById('chatLimitText').textContent = 'Dnešný limit ' + me.coachLimit + ' použití je vyčerpaný. Kouč bude znova dostupný po polnoci, tréning ti dovtedy zostaví appka.';
+      }
+
+      // Jediné miesto, cez ktoré ide komunikácia so serverom (s časovým limitom)
+      async function api(method, path, body, timeoutMs, withCode) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs || 20000);
+        const usedCode = withCode || code;
+        try {
+          const res = await fetch('/api/' + path, {
+            method: method,
+            headers: { Authorization: 'Bearer ' + usedCode, 'Content-Type': 'application/json' },
+            body: body === undefined ? undefined : JSON.stringify(body),
+            signal: ctrl.signal
+          });
+          const data = await res.json();
+          connState = 'ok';
+          if (!withCode) setCoachLeft(data);
+          if (!res.ok) {
+            const err = new Error(data.message || 'chyba servera');
+            err.status = res.status;
+            throw err;
+          }
+          return data;
+        } catch (e) {
+          if (e.status) {
+            if (e.status === 401 && !withCode && usedCode === code) showLogin('Tvoj kód už neplatí. Vypýtaj si nový, denník v mobile ostáva.');
+            throw e;
+          }
+          connState = 'error';
+          throw new Error(navigator.onLine === false ? 'si bez signálu'
+            : e.name === 'AbortError' ? 'server neodpovedal včas'
+            : 'spojenie so serverom zlyhalo');
+        } finally {
+          clearTimeout(timer);
+          updateConnIndicator();
+        }
+      }
+
+      // Static AI Coach viewport handling (keeps bottom-nav flush with screen bottom)
+      function syncChatViewport() {
+        const appShellEl = document.getElementById('appShell');
+        const tabChatEl = document.getElementById('tab-chat');
+        const navEl = document.querySelector('.bottom-nav');
+
+        if (activeTab !== 'chat') {
+          document.body.style.height = '';
+          document.body.classList.remove('kbd-open');
+          if (appShellEl) {
+            appShellEl.style.top = '';
+            appShellEl.style.height = '';
+            appShellEl.style.bottom = '';
+          }
+          if (tabChatEl) tabChatEl.style.paddingBottom = '';
+          return;
+        }
+
+        const vv = window.visualViewport;
+        // iOS pri klávesnici zmenší aj innerHeight, preto sa porovnáva s najväčšou známou výškou
+        const shrunk = Boolean(vv) && vv.height < (fullHeight[window.innerWidth] || window.innerHeight) - 120;
+        const isKbd = document.activeElement === chatInputEl && Boolean(vv) && (shrunk || Date.now() < kbdOpeningUntil);
+
+        document.body.style.height = '';
+        document.body.classList.toggle('kbd-open', isKbd);
+
+        if (isKbd && vv) {
+          if (appShellEl) {
+            appShellEl.style.top = vv.offsetTop + 'px';
+            appShellEl.style.height = vv.height + 'px';
+            appShellEl.style.bottom = 'auto';
+          }
+          if (tabChatEl) tabChatEl.style.paddingBottom = '';
+        } else {
+          if (appShellEl) {
+            appShellEl.style.top = '';
+            appShellEl.style.height = '';
+            appShellEl.style.bottom = '';
+          }
+          if (tabChatEl && navEl) {
+            const navH = Math.ceil(appShellEl.getBoundingClientRect().bottom - navEl.getBoundingClientRect().top);
+            tabChatEl.style.paddingBottom = navH > 0 ? (navH + 'px') : '';
+          }
+        }
+
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+        const msgs = document.getElementById('chatMessages');
+        if (msgs) msgs.scrollTop = msgs.scrollHeight;
+      }
+
+      // Políčko rastie s textom, od šiestich riadkov sa posúva vnútri
+      function fitChatInput() {
+        const msgs = document.getElementById('chatMessages');
+        const atEnd = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 40;
+        chatInputEl.style.height = 'auto';
+        const full = chatInputEl.scrollHeight + chatInputEl.offsetHeight - chatInputEl.clientHeight;
+        chatInputEl.style.height = chatInputEl.value ? Math.min(full, 150) + 'px' : '';
+        chatInputEl.style.overflowY = full > 150 ? 'auto' : 'hidden';
+        if (atEnd) msgs.scrollTop = msgs.scrollHeight;
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncChatViewport);
+        window.visualViewport.addEventListener('scroll', () => {
+          if (activeTab === 'chat' && window.scrollY !== 0) window.scrollTo(0, 0);
+        });
+      }
+      window.addEventListener('resize', () => {
+        if (activeTab === 'chat') syncChatViewport();
+      });
+
+      // iOS po zavretí klávesnice občas nechá appku z plochy nižšiu než displej. Prekreslenie celej stránky ju vráti na plnú výšku.
+      const fullHeight = {};
+      let kbdOpeningUntil = 0;
+      const isStandalone = document.documentElement.classList.contains('standalone');
+      function noteHeight() { fullHeight[window.innerWidth] = Math.max(fullHeight[window.innerWidth] || 0, window.innerHeight); }
+      function healViewport() {
+        const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        if (typing || window.innerHeight >= (fullHeight[window.innerWidth] || 0) - 4) return;
+        const shell = document.getElementById('appShell'), msgs = document.getElementById('chatMessages');
+        const pageY = window.scrollY, chatY = msgs.scrollTop;
+        shell.style.display = 'none';
+        void shell.offsetHeight;
+        shell.style.display = '';
+        window.scrollTo(0, pageY);
+        msgs.scrollTop = chatY;
+        if (activeTab === 'chat') syncChatViewport();
+      }
+      noteHeight();
+      window.addEventListener('resize', noteHeight);
+      if (isStandalone) {
+        document.addEventListener('focusout', () => setTimeout(healViewport, 300));
+      }
+
+      const chatInputEl = document.getElementById('chatInput');
+      chatInputEl.addEventListener('focus', () => {
+        if (activeTab === 'chat') {
+          // Na dotykovom displeji sa menu schová hneď, nečaká na vysunutie klávesnice
+          if (matchMedia('(pointer: coarse)').matches) kbdOpeningUntil = Date.now() + 900;
+          syncChatViewport();
+          setTimeout(syncChatViewport, 250);
+          setTimeout(syncChatViewport, 950);
+        }
+      });
+      chatInputEl.addEventListener('input', fitChatInput);
+      chatInputEl.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (activeTab === 'chat') {
+            window.scrollTo(0, 0);
+            syncChatViewport();
+          }
+        }, 80);
+      });
+
+      async function fetchLog(silent) {
+        if (!code || logLoading) return false;
+        logLoading = true;
+        const forCode = code;
+        if (activeTab === 'history') renderHistory();
+        if (activeTab === 'progress') renderProgress();
+        try {
+          const data = await api('GET', 'workouts');
+          if (code !== forCode) return false;
+          const now = new Date();
+          logCache = {
+            updatedAt: now.getDate() + '.' + (now.getMonth() + 1) + '. ' + now.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }),
+            fetchedAt: now.getTime(),
+            workouts: data.workouts
+          };
+          store.set(KEYS.LOG_CACHE, logCache);
+          if (!silent) showToast('Denník je aktuálny (' + data.workouts.length + ' tréningov)');
+          return true;
+        } catch (err) {
+          if (!silent) showToast('Denník sa nenačítal: ' + err.message);
+          return false;
+        } finally {
+          logLoading = false;
+          if (activeTab === 'history') renderHistory();
+          if (activeTab === 'progress') renderProgress();
+        }
+      }
+
+      // Uložené tréningy + neodoslané z mobilu. Neodoslaná úprava nahrádza uloženú verziu.
+      function allEntries() {
+        const saved = logCache.workouts.filter(w => !localPending.some(p => p.id === w.id)).map(w => {
+          const d = formatDateObj(fromIsoDate(w.date));
+          return { ...w, date: d.date, day: d.day, synced: true };
+        });
+        return saved.concat(localPending.slice().reverse())
+          .map((e, i) => ({ e, i, v: dateValue(e.date) }))
+          .sort((a, b) => a.v - b.v || a.i - b.i)
+          .map(x => x.e);
+      }
+
+      const buildHistory = () => allEntries().reverse();
+
+      function isSkippedOrUnloggedRow(weightRaw, repsRaw) {
+        const w = stripAccents(weightRaw).trim();
+        const r = stripAccents(repsRaw).trim();
+        if (!w || w === '-' || w === '—' || w.includes('neuved') || w.includes('vynech') || w.includes('navrhnut') || w.includes('plan')) {
+          return true;
+        }
+        if (!r || r === '-' || r === '—' || r.includes('nezaznamen') || r.includes('vynech') || r.includes('neabsolv')) {
+          return true;
+        }
+        return false;
+      }
+
+      function parseWeightNumber(raw) {
+        const s = stripAccents(raw).trim();
+        if (!s || s === '—' || s === '-' || s.includes('neuved') || s.includes('vynech') || s.includes('navrhnut') || s.includes('plan')) return null;
+        const matches = s.match(/\d+(?:[.,]\d+)?/g);
+        if (!matches || !matches.length) return null;
+        const nums = matches.map(m => parseFloat(m.replace(',', '.'))).filter(n => !isNaN(n) && n > 0);
+        if (!nums.length) return /^0+([.,]0+)?\s*kg/.test(s) ? 0 : null;
+        return Math.max(...nums);
+      }
+
+      // Zjednotí preklepy a synonymá (machine = stroj, dumbell = dumbbell)
+      function nameTokens(name) {
+        const synonyms = { machine: 'stroj', dumbell: 'dumbbell', dumbel: 'dumbbell', dumbbel: 'dumbbell', dumbells: 'dumbbell', dumbbells: 'dumbbell' };
+        return stripAccents(name).split(/[^a-z0-9]+/).filter(Boolean).map(t => synonyms[t] || t);
+      }
+
+      const KNOWN_NAMES = new Map(
+        EXERCISE_LIBRARY.map(x => [nameTokens(x.name).join(' '), x.name]).concat([
+          [nameTokens('Biceps curl s dvojručnou činkou').join(' '), 'Barbell biceps curl'],
+          [nameTokens('Triceps overhead cable extension').join(' '), 'Overhead cable triceps extension']
+        ])
+      );
+      const nameCache = new Map();
+
+      function normalizeExName(name) {
+        const s = String(name || '').trim();
+        if (!nameCache.has(s)) nameCache.set(s, findExName(s));
+        return nameCache.get(s);
+      }
+
+      function findExName(s) {
+        const low = s.toLowerCase();
+        if (low.startsWith('pec deck')) return 'Pec deck';
+        if (low.startsWith('lat pulldown')) return 'Lat pulldown';
+        if (low.startsWith('triceps press')) return 'Triceps press machine';
+        return KNOWN_NAMES.get(nameTokens(s).join(' ')) || s;
+      }
+
+      // 0 až 1: koľko slov majú názvy spoločných (bez ohľadu na poradie a čísla)
+      function nameSimilarity(a, b) {
+        const ta = nameTokens(a).filter(t => !/^\d+$/.test(t));
+        const tb = nameTokens(b).filter(t => !/^\d+$/.test(t));
+        if (!ta.length || !tb.length) return 0;
+        const common = ta.filter(t => tb.includes(t)).length;
+        return (2 * common) / (ta.length + tb.length);
+      }
+
+      const numOf = str => parseFloat(String(str).replace(',', '.'));
+
+      // Rozloží zápis "120 kg / 120 kg / 135 kg" na váhy jednotlivých sérií
+      function splitWeights(raw) {
+        const parts = String(raw || '').split('/').map(p => p.trim());
+        return parts.every(p => /^\d+(?:[.,]\d+)?\s*kg(\s+jednoručky)?$/i.test(p)) ? parts.map(numOf) : null;
+      }
+
+      // Pracovná váha = najčastejšia váha v sériách (pri zhode nižšia), nie najvyššia
+      function workingWeight(raw) {
+        const parts = splitWeights(raw);
+        if (!parts) return parseWeightNumber(raw);
+        const counts = new Map();
+        parts.forEach(w => counts.set(w, (counts.get(w) || 0) + 1));
+        return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+      }
+
+      function performedSets(weightRaw, repsRaw) {
+        const reps = String(repsRaw || '').split('/').map(r => r.trim());
+        if (!reps.every(r => /^\d+$/.test(r))) return null;
+        const weights = splitWeights(weightRaw);
+        if (!weights || (weights.length !== 1 && weights.length !== reps.length)) return null;
+        return reps.map((r, i) => ({ w: weights.length === 1 ? weights[0] : weights[i], r: Number(r) }));
+      }
+
+      function formatWeights(raw) {
+        const parts = splitWeights(raw);
+        if (!parts) return String(raw || '').trim();
+        return (new Set(parts).size === 1 ? String(parts[0]) : parts.join('/')) + ' kg';
+      }
+
+      // Denník po riadkoch, jeden riadok = jeden cvik, od najstaršieho
+      function allRows() {
+        return allEntries().flatMap(entryRows);
+      }
+
+      // Build progress charts strictly from ACTUALLY PERFORMED exercises (ignores planned/unlogged rows)
+      function buildProgress() {
+        const seriesMap = {};
+        allRows().forEach((r) => {
+          const date = normalizeDateKey(r[0]);
+          const exName = normalizeExName(r[3]);
+          if (!date || !exName || isSkippedOrUnloggedRow(r[5], r[6])) return;
+          const max = parseWeightNumber(r[5]);
+          if (max === null) return;
+          const sets = performedSets(r[5], r[6]);
+          const est = sets ? sets.filter(s => s.r >= 1 && s.r <= 15).map(s => s.r === 1 ? s.w : s.w * (1 + s.r / 30)) : [];
+          const point = {
+            max: max,
+            ton: sets ? sets.reduce((sum, s) => sum + s.w * s.r, 0) : null,
+            rm: est.length ? Math.max(...est) : null,
+            reps: sets ? Math.max(...sets.map(s => s.r)) : null
+          };
+          if (!seriesMap[exName]) seriesMap[exName] = [];
+          const list = seriesMap[exName];
+          const prev = list[list.length - 1];
+          if (prev && prev.fullDate === date) {
+            // Ten istý cvik viackrát v jeden deň = jeden bod
+            const best = k => (prev[k] === null ? point[k] : point[k] === null ? prev[k] : Math.max(prev[k], point[k]));
+            prev.ton = prev.ton === null || point.ton === null ? null : prev.ton + point.ton;
+            prev.max = best('max');
+            prev.rm = best('rm');
+            prev.reps = best('reps');
+          } else {
+            list.push({ d: date.split('.').slice(0, 2).join('.'), fullDate: date, ...point });
+          }
+        });
+        return seriesMap;
+      }
+
+      function getDynamicExerciseLibrary() {
+        const map = new Map();
+        EXERCISE_LIBRARY.forEach(item => map.set(item.name.toLowerCase(), { ...item }));
+        allRows().forEach(r => {
+          const name = normalizeExName(r[3]);
+          if (!name || isSkippedOrUnloggedRow(r[5], r[6])) return;
+          const key = name.toLowerCase();
+          const w = workingWeight(r[5]);
+          const date = normalizeDateKey(r[0]).split('.').slice(0, 2).join('.');
+          const reps = String(r[6] || '').trim().replace(/\s*\/\s*/g, '/');
+          const info = date + '.: ' + (w !== null ? formatWeights(r[5]) : '—') + (reps ? ' × ' + reps : '');
+          const existing = map.get(key);
+          if (existing) {
+            if (w !== null) {
+              existing.lastWeight = w;
+              existing.lastInfo = info;
+            }
+          } else {
+            map.set(key, {
+              id: 'sheet_' + key.replace(/[^a-z0-9]/g, '_'),
+              name: name,
+              muscle: 'VLASTNÝ',
+              lastWeight: w !== null ? w : 20,
+              lastInfo: info,
+              step: 2.5,
+              shoulderRisk: false
+            });
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      // Posledné odcvičenia jedného cviku (od najstaršieho) pre návrh váhy
+      function exerciseSessions(name) {
+        return allRows()
+          .filter(r => normalizeExName(r[3]) === name && !isSkippedOrUnloggedRow(r[5], r[6]) && workingWeight(r[5]) !== null)
+          .map(r => {
+            const text = stripAccents(r[7] + ' ' + r[8]);
+            const sets = performedSets(r[5], r[6]);
+            return {
+              time: parseSkDateToObj(normalizeDateKey(r[0])).getTime(),
+              w: workingWeight(r[5]),
+              minReps: sets ? Math.min(...sets.map(s => s.r)) : null,
+              light: /lahk|lahsi|odlahc|znizen|(^|; )deload/.test(text) || /kolen/.test(stripAccents(r[8])),
+              pain: /boles|palen|pichl|pali/.test(text)
+            };
+          });
+      }
+
+      function recentShoulderPain() {
+        const since = Date.now() - 28 * 86400000;
+        return EXERCISE_LIBRARY.filter(x => x.shoulderRisk)
+          .some(x => exerciseSessions(x.name).some(ses => ses.pain && ses.time >= since));
+      }
+
+      function roundDownToStep(w, step) {
+        return Math.max(step, Math.floor(w / step + 1e-9) * step);
+      }
+
+      // Návrh váhy: zľahčuje len z plnej pracovnej váhy a pridáva až po splnení opakovaní
+      function suggestLoad(item, isDeload, protectKnee) {
+        const step = item.step || 2.5;
+        const sessions = exerciseSessions(item.name);
+        const last = sessions[sessions.length - 1];
+        const lighten = (w, factor) => Math.min(w, roundDownToStep(w * factor, step));
+        const hold = isDeload || !last || last.light || last.pain || last.minReps === null || (item.shoulderRisk && recentShoulderPain());
+        // Pri stroji s dopomocou viac kíl znamená ľahší cvik, váhu preto nemení appka, ale používateľ
+        if (item.assisted) return { w: last ? last.w : item.lastWeight, reps: 12, why: '' };
+        if (item.timed) {
+          const w = last ? last.w : 0;
+          if (hold) return { w, reps: isDeload ? 20 : 30, why: '' };
+          return last.minReps >= 60 ? { w, reps: 60, why: '' } : { w, reps: last.minReps + 5, why: '+5 sekúnd' };
+        }
+        // Vlastná váha: pridávajú sa opakovania, nie kilá
+        if (last && last.w === 0) {
+          if (hold || last.minReps >= 20) return { w: 0, reps: hold ? 12 : 20, why: '' };
+          return { w: 0, reps: Math.max(8, last.minReps + 1), why: '+1 opakovanie' };
+        }
+        if (!last) return { w: isDeload ? lighten(item.lastWeight, 0.85) : item.lastWeight, reps: 12, why: '' };
+
+        const kneeCare = protectKnee && LEG_MUSCLES.includes(item.group);
+        if (isDeload || kneeCare) {
+          if (last.light) return { w: last.w, reps: 12, why: 'váha už bola odľahčená' };
+          return { w: lighten(last.w, kneeCare ? 0.82 : 0.85), reps: 12, why: 'odľahčené' };
+        }
+        if (last.pain) return { w: last.w, reps: 12, why: 'bez zvýšenia pre bolesť' };
+        // Nedávna bolesť pri jednom cviku na ramená brzdí všetky cviky, ktoré ramená zaťažujú
+        if (item.shoulderRisk && recentShoulderPain()) return { w: last.w, reps: 12, why: 'bez zvýšenia pre ramená' };
+
+        if (last.light) {
+          const recent = sessions.filter(x => last.time - x.time <= 28 * 86400000);
+          const heavyIdx = recent.map(x => !x.light && !x.pain).lastIndexOf(true);
+          const painAfter = recent.slice(heavyIdx + 1).some(x => x.pain);
+          if (heavyIdx !== -1 && !painAfter && recent[heavyIdx].w > last.w) {
+            return { w: recent[heavyIdx].w, reps: 10, why: 'návrat na pracovnú váhu' };
+          }
+          return { w: last.w, reps: 12, why: '' };
+        }
+
+        if (last.minReps === null) return { w: last.w, reps: 12, why: '' };
+        // Pri malých váhach je krok relatívne veľký, preto najprv až 15 opakovaní
+        const goal = step <= last.w * 0.1 ? 12 : 15;
+        if (last.minReps >= goal) {
+          return { w: Math.round((last.w + step) * 100) / 100, reps: 10, why: '+' + step + ' kg' };
+        }
+        return { w: last.w, reps: Math.min(goal, Math.max(8, last.minReps + 1)), why: '+1 opakovanie' };
+      }
+
+      function getWorkoutStats() {
+        let totalSets = 0, doneSets = 0, doneEx = 0, tonnage = 0;
+        workout.exercises.forEach(ex => {
+          let exHasDone = false;
+          ex.sets.forEach(s => {
+            totalSets++;
+            if (s.done) {
+              doneSets++;
+              exHasDone = true;
+              const w = parseFloat(s.weight) || 0;
+              const r = parseInt(s.reps, 10) || 0;
+              tonnage += w * r;
+            }
+          });
+          if (exHasDone) doneEx++;
+        });
+        return { totalSets, doneSets, doneEx, tonnage: Math.round(tonnage) };
+      }
+
+      function renderProgressBar() {
+        const st = getWorkoutStats();
+        const pct = st.totalSets ? Math.round((st.doneSets / st.totalSets) * 100) : 0;
+        const estMin = Math.max(10, Math.round(st.totalSets * 2.6));
+        document.getElementById('setsDoneText').textContent = st.doneSets + ' / ' + st.totalSets + ' sérií';
+        document.getElementById('estTimeText').textContent = workout.locked ? 'Uložené ✓' : ('~' + estMin + ' min');
+        document.getElementById('setsPctText').textContent = pct + '%';
+        document.getElementById('progressFill').style.width = pct + '%';
+      }
+
+      // Deň po zamknutom tréningu, nikdy však nie v minulosti
+      function nextWorkoutDate() {
+        const today = fromIsoDate(toIsoDate(new Date()));
+        if (!workout.locked) return today;
+        const next = addDays(parseSkDateToObj(workout.date), 1);
+        return next < today ? today : next;
+      }
+
+      // Open Generator Modal with smart default date
+      function openGeneratorModal() {
+        selectedGenDateIso = toIsoDate(nextWorkoutDate());
+        document.getElementById('genProtectShoulders').checked = Boolean(me.settings.shoulders);
+        document.getElementById('genProtectKnee').checked = Boolean(me.settings.knee);
+        document.getElementById('genIntensity').value = 'normal';
+        document.getElementById('focusOptions').innerHTML = focusList().map(f =>
+          '<button type="button" class="option-card" data-focus="' + f.key + '"><strong>' + escapeHtml(f.title) + '</strong><span>' + escapeHtml(f.sub) + '</span></button>').join('');
+        selectFocus(String(nextFocus()));
+        setGenBusy(false);
+        renderGenDatePicker();
+        openModal('genModal');
+      }
+
+      function renderGenDatePicker() {
+        const today = new Date();
+        const presets = [
+          { label: 'Dnes', d: today },
+          { label: 'Zajtra', d: addDays(today, 1) },
+          { label: 'Pozajtra', d: addDays(today, 2) }
+        ];
+        const chipsWrap = document.getElementById('genDateChips');
+        chipsWrap.innerHTML = '';
+        presets.forEach(p => {
+          const fmt = formatDateObj(p.d);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'date-chip' + (selectedGenDateIso === fmt.iso ? ' selected' : '');
+          btn.innerHTML = p.label + '<span>' + fmt.shortDay + ' ' + fmt.date.split('.').slice(0, 2).join('.') + '.</span>';
+          btn.onclick = () => {
+            selectedGenDateIso = fmt.iso;
+            renderGenDatePicker();
+          };
+          chipsWrap.appendChild(btn);
+        });
+        document.getElementById('genDateInput').value = selectedGenDateIso;
+      }
+
+      document.getElementById('genDateInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedGenDateIso = e.target.value;
+          renderGenDatePicker();
+        }
+      });
+
+      // Render Workout Tab
+      function renderWorkout() {
+        renderProgressBar();
+        const isLocked = Boolean(workout.locked);
+        const isEditing = Boolean(workout.editingSaved && !isLocked);
+        const st = getWorkoutStats();
+
+        const headerCard = document.getElementById('workoutHeaderCard');
+        headerCard.className = 'card' + (isLocked ? ' locked-header' : '');
+
+        const badgesHtml = (workout.badges || []).map(b => '<span class="chip amber">⚠ ' + escapeHtml(b) + '</span>').join('');
+
+        let topStatusHtml = '';
+        if (isLocked) {
+          topStatusHtml = '<div class="locked-banner">🔒 Tréning dokončený a zamknutý' + (workout.savedAt ? (' · ' + escapeHtml(workout.savedAt)) : '') + '</div>';
+        } else if (isEditing) {
+          topStatusHtml = '<div class="edit-banner">✏️ Režim úprav – po uložení sa prepíšu pôvodné riadky (bez duplicít)</div>';
+        }
+
+        const lockedStatsHtml = isLocked
+          ? '<div class="stat-grid" style="margin-top:0; margin-bottom:12px;">' +
+              '<div class="stat-box"><div class="val">' + st.doneEx + '</div><div class="lbl">Cviky</div></div>' +
+              '<div class="stat-box"><div class="val">' + st.doneSets + '</div><div class="lbl">Série</div></div>' +
+              '<div class="stat-box"><div class="val">' + st.tonnage.toLocaleString('sk-SK') + ' kg</div><div class="lbl">Tonáž</div></div>' +
+            '</div>'
+          : '';
+
+        let headerBtnsHtml = '';
+        if (isLocked) {
+          headerBtnsHtml =
+            '<div class="header-btn-stack">' +
+              '<button type="button" class="btn btn-primary" id="openGenBtn">⚡ Vygenerovať ďalší tréning</button>' +
+              '<button type="button" class="btn btn-amber" id="unlockEditBtn">✏️ Upraviť tento tréning (Edit)</button>' +
+            '</div>';
+        } else {
+          headerBtnsHtml = '<button type="button" class="btn btn-secondary" id="openGenBtn">+ Vygenerovať iný tréning</button>';
+        }
+
+        headerCard.innerHTML =
+          topStatusHtml +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+            '<div class="workout-date">📅 ' + escapeHtml(workout.day + ' ' + workout.date) + '</div>' +
+            (isLocked ? '' : '<button type="button" class="link-btn emerald" id="editMetaBtn">Upraviť</button>') +
+          '</div>' +
+          '<h1 class="workout-title">' + escapeHtml(workout.title) + '</h1>' +
+          '<div class="chip-row">' +
+            badgesHtml +
+            '<span class="chip">' + escapeHtml(workout.intensity) + '</span>' +
+          '</div>' +
+          lockedStatsHtml +
+          (isLocked ? reviewHtml(workout.sessionId, workout.review) + (coachSpent() && !workout.review && reviewBusy !== workout.sessionId
+            ? '<div class="coach-box">✦ AI Kouč je na dnes nedostupný. Tento tréning môžeš dať vyhodnotiť zajtra v Histórii.</div>' : '')
+            : workout.coachNote && coachEnabled() ? '<div class="coach-box">✦ ' + escapeHtml(workout.coachNote) + '</div>' : '') +
+          headerBtnsHtml;
+
+        document.getElementById('openGenBtn').onclick = openGeneratorModal;
+        const metaBtn = document.getElementById('editMetaBtn');
+        if (metaBtn) metaBtn.onclick = openMetaModal;
+        const unlockBtn = document.getElementById('unlockEditBtn');
+        if (unlockBtn) {
+          unlockBtn.onclick = () => {
+            workout.locked = false;
+            workout.editingSaved = true;
+            saveWorkoutState();
+            renderWorkout();
+            showToast('Tréning odomknutý na úpravy');
+          };
+        }
+
+        const footerWrap = document.getElementById('workoutFooterActions');
+        footerWrap.classList.toggle('hidden', isLocked);
+        const finishBtn = document.getElementById('finishWorkoutBtn');
+        finishBtn.innerHTML = isEditing
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Uložiť úpravy a zamknúť tréning'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Dokončiť a uložiť tréning';
+
+        const list = document.getElementById('exerciseList');
+        list.innerHTML = '';
+
+        workout.exercises.forEach((ex, exIdx) => {
+          const card = document.createElement('section');
+          card.className = 'card' + (isLocked ? ' locked-ex' : '');
+          const isNoteOpen = !isLocked && openNoteEx === ex;
+
+          let noteHtml = '';
+          if (isNoteOpen) {
+            noteHtml =
+              '<div class="note-editor-row">' +
+                '<input type="text" data-act="note-inp" data-ex="' + exIdx + '" value="' + escapeHtml(ex.note || '') + '" placeholder="Poznámka (napr. pichlo rameno, úchop)..." />' +
+                '<button type="button" class="btn btn-primary btn-sm" data-act="note-save" data-ex="' + exIdx + '">OK</button>' +
+              '</div>';
+          } else if (ex.note) {
+            noteHtml = '<div class="ex-note" data-act="note-toggle" data-ex="' + exIdx + '">⚠ ' + escapeHtml(ex.note) + '</div>';
+          }
+
+          let setsHtml = '';
+          ex.sets.forEach((s, sIdx) => {
+            setsHtml +=
+              '<div class="set-row ' + (s.done ? 'done' : '') + (isLocked ? ' locked-row' : '') + '">' +
+                '<div class="set-idx">' + (sIdx + 1) + '</div>' +
+                '<div class="stepper">' +
+                  '<button type="button" class="step-btn" data-act="w-dec" data-ex="' + exIdx + '" data-set="' + sIdx + '"' + (isLocked ? ' disabled' : '') + '>−</button>' +
+                  '<input class="weight-input" type="number" step="any" inputmode="decimal" value="' + s.weight + '" data-act="w-inp" data-ex="' + exIdx + '" data-set="' + sIdx + '"' + (isLocked ? ' disabled' : '') + ' />' +
+                  '<button type="button" class="step-btn" data-act="w-inc" data-ex="' + exIdx + '" data-set="' + sIdx + '"' + (isLocked ? ' disabled' : '') + '>+</button>' +
+                '</div>' +
+                '<div class="stepper">' +
+                  '<button type="button" class="step-btn" data-act="r-dec" data-ex="' + exIdx + '" data-set="' + sIdx + '"' + (isLocked ? ' disabled' : '') + '>−</button>' +
+                  '<input class="reps-val" type="number" step="1" inputmode="numeric" value="' + s.reps + '" data-act="r-inp" data-ex="' + exIdx + '" data-set="' + sIdx + '"' + (isLocked ? ' disabled' : '') + ' />' +
+                  '<button type="button" class="step-btn" data-act="r-inc" data-ex="' + exIdx + '" data-set="' + sIdx + '"' + (isLocked ? ' disabled' : '') + '>+</button>' +
+                '</div>' +
+                '<button type="button" class="check-btn" data-act="done" data-ex="' + exIdx + '" data-set="' + sIdx + '" aria-label="Hotovo"' + (isLocked ? ' disabled' : '') + '>' +
+                  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+                '</button>' +
+              '</div>';
+          });
+
+          const actionsHtml = isLocked ? '' :
+            '<div class="ex-actions">' +
+              '<button type="button" class="icon-btn bordered' + (ex.note ? ' has-note' : '') + '" data-act="note-toggle" data-ex="' + exIdx + '" title="Poznámka k cviku">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' +
+              '</button>' +
+              '<button type="button" class="icon-btn bordered" data-act="swap" data-ex="' + exIdx + '" title="Vymeniť cvik">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>' +
+              '</button>' +
+              '<button type="button" class="icon-btn bordered" data-act="del" data-ex="' + exIdx + '" title="Odstrániť cvik">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
+              '</button>' +
+            '</div>';
+
+          const setFooterHtml = isLocked ? '' :
+            '<div class="add-set-row">' +
+              '<button type="button" class="link-btn emerald" data-act="add-set" data-ex="' + exIdx + '">+ Pridať sériu</button>' +
+              (ex.sets.length > 1 ? '<button type="button" class="link-btn" data-act="rem-set" data-ex="' + exIdx + '">− Odobrať sériu</button>' : '') +
+            '</div>';
+
+          card.innerHTML =
+            '<div class="ex-header">' +
+              '<div class="ex-title-wrap">' +
+                '<div class="ex-top-line">' +
+                  '<span class="ex-num">' + (exIdx + 1) + '</span>' +
+                  '<span class="ex-name">' + escapeHtml(ex.name) + '</span>' +
+                  '<span class="muscle-tag">' + escapeHtml(ex.muscle || 'CVIK') + '</span>' +
+                '</div>' +
+                '<div class="ex-plan">' + planLine(ex) + '</div>' +
+                (ex.lastInfo ? '<div class="ex-last">' + escapeHtml(ex.lastInfo) + '</div>' : '') +
+                noteHtml +
+              '</div>' +
+              actionsHtml +
+            '</div>' +
+            '<div class="set-headers"><span>S</span><span>Váha (kg)</span><span>Opak.</span><span>OK</span></div>' +
+            setsHtml +
+            setFooterHtml;
+
+          list.appendChild(card);
+        });
+
+        if (focusNote) {
+          focusNote = false;
+          const inp = list.querySelector('[data-act="note-inp"]');
+          if (inp) inp.focus();
+        }
+      }
+
+      function planLine(ex) {
+        return escapeHtml((ex.plan || '') + ' · ' + (Number(ex.targetWeight) === 0 ? 'vlastná váha' : ex.targetWeight + ' kg') + ' · ' + (ex.rir || 'RIR 2'));
+      }
+
+      // Plán sa mení len dovtedy, kým nie je odškrtnutá prvá séria
+      function updatePlan(ex) {
+        if (!ex.sets.length || ex.sets.some(s => s.done)) return;
+        ex.plan = ex.sets.length + '×' + ex.sets[0].reps;
+        ex.targetWeight = ex.sets[0].weight;
+      }
+
+      // Smart weight propagation to subsequent uncompleted sets with matching previous weight
+      function updateSetWeight(ex, setIdx, newWeight) {
+        const oldWeight = Number(ex.sets[setIdx].weight);
+        ex.sets[setIdx].weight = newWeight;
+        for (let i = setIdx + 1; i < ex.sets.length; i++) {
+          if (!ex.sets[i].done && Number(ex.sets[i].weight) === oldWeight) {
+            ex.sets[i].weight = newWeight;
+          }
+        }
+      }
+
+      document.getElementById('exerciseList').addEventListener('click', (e) => {
+        if (workout.locked) return;
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        const exIdx = Number(btn.dataset.ex);
+        const setIdx = btn.dataset.set !== undefined ? Number(btn.dataset.set) : null;
+        const ex = workout.exercises[exIdx];
+        if (!ex || act.endsWith('-inp')) return;
+        const target = workout;
+
+        if (act === 'w-dec') {
+          const step = ex.step || 2.5;
+          const nextW = Math.max(0, Math.round((Number(ex.sets[setIdx].weight) - step) * 100) / 100);
+          updateSetWeight(ex, setIdx, nextW);
+        } else if (act === 'w-inc') {
+          const step = ex.step || 2.5;
+          const nextW = Math.round((Number(ex.sets[setIdx].weight) + step) * 100) / 100;
+          updateSetWeight(ex, setIdx, nextW);
+        } else if (act === 'r-dec') {
+          ex.sets[setIdx].reps = Math.max(0, Number(ex.sets[setIdx].reps) - 1);
+        } else if (act === 'r-inc') {
+          ex.sets[setIdx].reps = Math.min(MAX_REPS, Number(ex.sets[setIdx].reps) + 1);
+        } else if (act === 'done') {
+          ex.sets[setIdx].done = !ex.sets[setIdx].done;
+        } else if (act === 'add-set') {
+          const prev = ex.sets[ex.sets.length - 1] || { weight: ex.targetWeight, reps: 12 };
+          ex.sets.push({ weight: prev.weight, reps: prev.reps, done: false });
+        } else if (act === 'rem-set') {
+          if (ex.sets.length > 1) {
+            const removed = ex.sets.pop();
+            if (removed.done) offerUndo('Odobraná odcvičená séria', target, () => ex.sets.push(removed));
+          }
+        } else if (act === 'del') {
+          if (openNoteEx === ex) openNoteEx = null;
+          workout.exercises.splice(exIdx, 1);
+          offerUndo('Odstránené: ' + ex.name, target, () => target.exercises.splice(exIdx, 0, ex));
+        } else if (act === 'swap') {
+          swapTargetIndex = exIdx;
+          openSwapModal('Vymeniť: ' + ex.name);
+          return;
+        } else if (act === 'note-toggle') {
+          openNoteEx = (openNoteEx === ex) ? null : ex;
+          focusNote = openNoteEx !== null;
+        } else if (act === 'note-save') {
+          openNoteEx = null;
+          showToast(ex.note ? 'Poznámka uložená' : 'Poznámka vymazaná');
+        }
+        if (act !== 'done') updatePlan(ex);
+        saveWorkoutState();
+        renderWorkout();
+      });
+
+      document.getElementById('exerciseList').addEventListener('keydown', (e) => {
+        const inp = e.target.closest('[data-act="note-inp"]');
+        if (inp && e.key === 'Enter') {
+          e.preventDefault();
+          const ex = workout.exercises[Number(inp.dataset.ex)];
+          openNoteEx = null;
+          saveWorkoutState();
+          renderWorkout();
+          showToast(ex.note ? 'Poznámka uložená' : 'Poznámka vymazaná');
+        }
+      });
+
+      // Poznámka sa ukladá priebežne, takže sa nestratí pri ťuknutí inam
+      document.getElementById('exerciseList').addEventListener('input', (e) => {
+        const inp = e.target.closest('[data-act="note-inp"]');
+        if (!inp || workout.locked) return;
+        workout.exercises[Number(inp.dataset.ex)].note = inp.value;
+        saveWorkoutState();
+      });
+
+      // Pri ťuknutí do čísla sa označí celé, nová hodnota ho rovno prepíše
+      document.getElementById('exerciseList').addEventListener('focusin', (e) => {
+        if (e.target.matches('[data-act="w-inp"], [data-act="r-inp"]')) {
+          const inp = e.target;
+          setTimeout(() => { if (document.activeElement === inp) inp.select(); }, 0);
+        }
+      });
+
+      // Ručne zapísaná váha alebo opakovania. Karta sa neprekresľuje, inak by sa stratilo prvé ťuknutie na ✓
+      document.getElementById('exerciseList').addEventListener('change', (e) => {
+        if (workout.locked) return;
+        const inp = e.target.closest('[data-act="w-inp"], [data-act="r-inp"]');
+        if (!inp) return;
+        const ex = workout.exercises[Number(inp.dataset.ex)];
+        const setIdx = Number(inp.dataset.set);
+        const isWeight = inp.dataset.act === 'w-inp';
+        const val = numOf(inp.value);
+        if (!isNaN(val) && val >= 0) {
+          if (isWeight) updateSetWeight(ex, setIdx, Math.round(val * 100) / 100);
+          else ex.sets[setIdx].reps = Math.min(MAX_REPS, Math.round(val));
+          updatePlan(ex);
+          saveWorkoutState();
+        }
+        const card = inp.closest('.card');
+        card.querySelectorAll('[data-act="w-inp"]').forEach((el, i) => { el.value = ex.sets[i].weight; });
+        card.querySelectorAll('[data-act="r-inp"]').forEach((el, i) => { el.value = ex.sets[i].reps; });
+        card.querySelector('.ex-plan').innerHTML = planLine(ex);
+      });
+
+      // Prázdne alebo neplatné pole sa po opustení vráti na poslednú hodnotu
+      document.getElementById('exerciseList').addEventListener('blur', (e) => {
+        const inp = e.target.closest('[data-act="w-inp"], [data-act="r-inp"]');
+        if (!inp || String(inp.value || '').trim() !== '') return;
+        const ex = workout.exercises[Number(inp.dataset.ex)];
+        const set = ex && ex.sets[Number(inp.dataset.set)];
+        if (set) inp.value = inp.dataset.act === 'w-inp' ? set.weight : set.reps;
+      }, true);
+
+      function offerUndo(msg, target, restore) {
+        showToast(msg, () => {
+          if (workout !== target || workout.locked) {
+            showToast('Toto sa už nedá vrátiť');
+            return;
+          }
+          restore();
+          saveWorkoutState();
+          renderWorkout();
+        });
+      }
+
+      function openMetaModal() {
+        const saved = Boolean(workout.wasSaved);
+        const dateInp = document.getElementById('metaDate');
+        dateInp.value = toIsoDate(parseSkDateToObj(workout.date));
+        dateInp.disabled = saved;
+        document.getElementById('metaDateHint').classList.toggle('hidden', !saved);
+        document.getElementById('metaTitle').value = workout.title;
+        const options = [...new Set([workout.intensity, INTENSITY.deload, INTENSITY.normal])].filter(Boolean);
+        document.getElementById('metaIntensity').innerHTML = options.map(o => '<option>' + escapeHtml(o) + '</option>').join('');
+        openModal('metaModal');
+      }
+
+      document.getElementById('saveMetaBtn').onclick = () => {
+        const iso = document.getElementById('metaDate').value;
+        if (!workout.wasSaved && iso) {
+          const d = formatDateObj(fromIsoDate(iso));
+          workout.date = d.date;
+          workout.day = d.day;
+        }
+        workout.title = document.getElementById('metaTitle').value.trim() || workout.title;
+        workout.intensity = document.getElementById('metaIntensity').value;
+        saveWorkoutState();
+        closeModal('metaModal');
+        renderWorkout();
+      };
+
+      // Swap / Add Modal with Live Search Filtering + Custom Exercise
+      function renderSwapList(filterText) {
+        const wrap = document.getElementById('swapList');
+        const lbl = document.getElementById('swapListLabel');
+        const q = stripAccents(filterText || '').trim();
+        const library = getDynamicExerciseLibrary();
+        const group = document.getElementById('swapMuscle').value;
+        const matches = q
+          ? library.filter(item => stripAccents(item.name).includes(q) || stripAccents(item.muscle).includes(q) || nameSimilarity(item.name, q) >= 0.6)
+          : library.filter(item => !group || item.group === group);
+        // Najprv cviky, ktoré už používateľ cvičil
+        const filtered = matches.filter(x => x.lastInfo).concat(matches.filter(x => !x.lastInfo));
+
+        lbl.textContent = q
+          ? ('Nájdené cviky (' + filtered.length + ')')
+          : ('Databáza cvikov (' + filtered.length + ')');
+
+        wrap.innerHTML = '';
+        if (!filtered.length) {
+          wrap.innerHTML = '<p style="font-size:12.5px; color:var(--muted); margin:6px 2px;">Taký cvik v databáze nie je. Klikni na zelené tlačidlo vyššie a pridaj ho ako vlastný cvik.</p>';
+          return;
+        }
+
+        filtered.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = 'swap-item';
+          btn.innerHTML =
+            '<div>' +
+              '<strong style="display:block; font-size:14px;">' + escapeHtml(item.name) + '</strong>' +
+              '<span style="font-size:11.5px; color:var(--muted);">' + escapeHtml(item.lastInfo || 'zatiaľ bez záznamu') + '</span>' +
+            '</div>' +
+            '<span class="muscle-tag">' + escapeHtml(item.muscle) + '</span>';
+          btn.onclick = () => placeExercise(exerciseFromLibrary(item));
+          wrap.appendChild(btn);
+        });
+      }
+
+      function exerciseFromLibrary(item) {
+        const reps = item.timed ? 30 : 12;
+        return {
+          id: item.id,
+          name: item.name,
+          muscle: item.muscle,
+          plan: '3×' + reps,
+          targetWeight: item.lastWeight,
+          rir: 'RIR 2',
+          lastInfo: lastLine(item),
+          note: item.note || '',
+          step: item.step || 2.5,
+          sets: makeSets(3, item.lastWeight, reps)
+        };
+      }
+
+      function placeExercise(newEx) {
+        const target = workout;
+        if (swapTargetIndex === null) {
+          workout.exercises.push(newEx);
+          showToast('Pridaný cvik: ' + newEx.name);
+        } else {
+          const oldEx = workout.exercises[swapTargetIndex];
+          if (openNoteEx === oldEx) openNoteEx = null;
+          workout.exercises[swapTargetIndex] = newEx;
+          offerUndo('Vymenené za: ' + newEx.name, target, () => {
+            const i = target.exercises.indexOf(newEx);
+            if (i !== -1) target.exercises[i] = oldEx;
+          });
+        }
+        saveWorkoutState();
+        closeModal('swapModal');
+        renderWorkout();
+      }
+
+      function openSwapModal(title) {
+        document.getElementById('swapModalTitle').textContent = title;
+        document.getElementById('customExName').value = '';
+        document.getElementById('customExMuscle').value = 'AUTO';
+        document.getElementById('customExWeight').value = '20';
+        document.getElementById('addCustomExBtn').textContent = swapTargetIndex === null
+          ? '+ Pridať vlastný cvik'
+          : '⇄ Vymeniť za vlastný cvik';
+        const current = swapTargetIndex === null ? null : libItem(normalizeExName(workout.exercises[swapTargetIndex].name));
+        document.getElementById('swapMuscle').value = current ? current.group : '';
+        document.getElementById('askCoachSwapBtn').classList.toggle('hidden', swapTargetIndex === null || !aiOn());
+        renderSwapList('');
+        openModal('swapModal');
+      }
+
+      Object.entries(MUSCLES).forEach(([key, label]) => {
+        document.getElementById('swapMuscle').add(new Option(label, key));
+        document.getElementById('customExMuscle').add(new Option(label.toUpperCase(), label.toUpperCase()));
+      });
+      document.getElementById('askCoachSwapBtn').onclick = () => {
+        const ex = workout.exercises[swapTargetIndex];
+        closeModal('swapModal');
+        switchTab('chat');
+        sendChatMessage('Navrhni lepší cvik namiesto ' + ex.name + ' a vysvetli prečo.');
+      };
+      document.getElementById('swapMuscle').addEventListener('change', () => {
+        document.getElementById('customExName').value = '';
+        renderSwapList('');
+      });
+
+      document.getElementById('customExName').addEventListener('input', (e) => {
+        renderSwapList(e.target.value);
+      });
+
+      document.getElementById('addCustomExBtn').onclick = () => {
+        const name = document.getElementById('customExName').value.trim();
+        if (!name) { showToast('Zadaj názov vlastného cviku'); return; }
+        const similar = getDynamicExerciseLibrary()
+          .map(item => ({ item, score: nameSimilarity(item.name, name) }))
+          .sort((a, b) => b.score - a.score)[0];
+        if (similar && similar.score >= 0.75 &&
+            window.confirm('Podobný cvik už je v databáze: „' + similar.item.name + '“.\n\nOK = použiť ho (história ostane spolu)\nZrušiť = pridať „' + name + '“ ako nový')) {
+          placeExercise(exerciseFromLibrary(similar.item));
+          return;
+        }
+        const muscleSel = document.getElementById('customExMuscle').value;
+        const wRaw = parseFloat(String(document.getElementById('customExWeight').value || '20').replace(',', '.'));
+        const weight = (!isNaN(wRaw) && wRaw >= 0) ? wRaw : 20;
+
+        const newEx = {
+          id: 'custom_' + Date.now(),
+          name: name,
+          muscle: muscleSel === 'AUTO' ? 'VLASTNÝ' : muscleSel,
+          plan: '3×12',
+          targetWeight: weight,
+          rir: 'RIR 2',
+          lastInfo: 'Vlastný cvik (AI ho rozpozná v denníku)',
+          note: '',
+          step: 2.5,
+          sets: makeSets(3, weight, 12)
+        };
+
+        placeExercise(newEx);
+      };
+
+      document.getElementById('addExerciseBtn').onclick = () => {
+        if (workout.locked) return;
+        swapTargetIndex = null;
+        openSwapModal('Pridať cvik do tréningu');
+      };
+
+      // Local Generator
+      document.getElementById('focusOptions').addEventListener('click', (e) => {
+        const card = e.target.closest('.option-card');
+        if (!card) return;
+        selectFocus(card.dataset.focus);
+      });
+
+      function selectFocus(focus) {
+        selectedFocus = focus;
+        document.querySelectorAll('#focusOptions .option-card').forEach(c => c.classList.toggle('selected', c.dataset.focus === focus));
+      }
+
+      document.getElementById('editPlanBtn').onclick = () => {
+        closeModal('genModal');
+        openSettings();
+      };
+
+      let genRun = 0; // zvýši sa pri každom generovaní, neskorá odpoveď AI sa tak zahodí
+
+      function setGenBusy(busy) {
+        const btn = document.getElementById('runGeneratorBtn');
+        btn.disabled = busy;
+        btn.textContent = busy ? '✦ AI Kouč skladá tréning...' : aiOn() ? '✦ Vygenerovať s AI Koučom' : '⚡ Vygenerovať tréning';
+        document.getElementById('runPlainBtn').classList.toggle('hidden', !aiOn());
+        const hint = document.getElementById('genAiHint');
+        hint.textContent = (coachSpent() ? 'AI Kouč je na dnes nedostupný, limit ' + me.coachLimit + ' použití je vyčerpaný. Tréning' : 'AI Kouč ešte nie je pripojený, tréning') + ' zostaví appka podľa plánu a denníka.';
+        hint.classList.toggle('hidden', !coachEnabled() || aiOn());
+      }
+
+      async function generateWorkout(withAi) {
+        if (!workout.locked && getWorkoutStats().doneSets > 0 && !window.confirm('Máš rozcvičený a neuložený tréning. Naozaj chceš vygenerovať nový a nahradiť ho?')) {
+          return;
+        }
+        const run = ++genRun;
+        const opts = {
+          focus: selectedFocus,
+          shoulders: document.getElementById('genProtectShoulders').checked,
+          knee: document.getElementById('genProtectKnee').checked,
+          deload: document.getElementById('genIntensity').value === 'deload',
+          date: formatDateObj(fromIsoDate(selectedGenDateIso))
+        };
+        const preview = focusPlan(opts.focus, opts.shoulders, opts.knee);
+        if (!preview.names.length) {
+          showToast('Pri šetrení ramien tu nezostal žiadny cvik. Vyber iné zameranie.');
+          return;
+        }
+        let next = buildWorkout(opts);
+        let aiError = '';
+        if (withAi) {
+          const before = workout;
+          setGenBusy(true);
+          try {
+            if (localPending.length) await syncPending();
+            next = applyAiPlan(next, await api('POST', 'coach/workout', aiPlanRequest(next, opts), 90000), opts);
+          } catch (err) {
+            aiError = err.message;
+          }
+          // Medzitým zavretý generátor alebo iný tréning: odpoveď sa už nepoužije
+          if (run !== genRun) return;
+          setGenBusy(false);
+          if (!document.getElementById('genModal').classList.contains('open') || workout !== before) return;
+        }
+        openNoteEx = null;
+        workout = next;
+        saveWorkoutState();
+        closeModal('genModal');
+        renderWorkout();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(aiError ? 'Tréning zostavila appka, AI nie je dostupná: ' + aiError
+          : preview.dropped.length ? 'Tréning je pripravený. Pre šetrenie ramien vynechané: ' + preview.dropped.map(g => MUSCLES[g]).join(', ')
+          : 'Tréning na ' + opts.date.day + ' ' + opts.date.date + ' pripravený!');
+      }
+
+      document.getElementById('runGeneratorBtn').onclick = () => generateWorkout(aiOn());
+      document.getElementById('runPlainBtn').onclick = () => generateWorkout(false);
+
+      // Podklad pre AI: návrh appky, z ktorého vychádza, a cviky, ktoré smie použiť
+      function aiPlanRequest(base, opts) {
+        const focus = userPlan()[opts.focus];
+        const planned = base.exercises.map(ex => ex.name);
+        const options = getDynamicExerciseLibrary().filter(x => planned.includes(x.name) ||
+          (focus && focus.muscles.includes(x.group) && !(opts.shoulders && x.shoulderRisk) && !(opts.knee && x.kneeRisk)));
+        return {
+          focus: base.title,
+          muscles: focus ? focus.muscles.map(m => MUSCLES[m]) : [],
+          date: base.day + ' ' + base.date,
+          deload: opts.deload,
+          shoulders: opts.shoulders,
+          knee: opts.knee,
+          base: base.exercises.map(ex => ({ name: ex.name, plan: ex.plan, weight: ex.targetWeight, info: ex.lastInfo })),
+          options: options.map(x => x.name + ' (' + x.muscle.toLowerCase() + (x.timed ? ', na sekundy' : '') + (x.lastInfo ? ', naposledy ' + x.lastInfo : '') + ')')
+        };
+      }
+
+      // Odpoveď AI sa prijme len s povolenými cvikmi, inak platí návrh appky
+      function applyAiPlan(base, data, opts) {
+        const focus = userPlan()[opts.focus];
+        const planned = base.exercises.map(ex => ex.name);
+        const seen = new Set();
+        const exercises = mapAiExercises(data.exercises || []).filter(ex => {
+          const lib = libItem(ex.name);
+          const ok = planned.includes(ex.name) ||
+            (lib && focus && focus.muscles.includes(lib.group) && !(opts.shoulders && lib.shoulderRisk) && !(opts.knee && lib.kneeRisk));
+          if (!ok || seen.has(ex.name)) return false;
+          seen.add(ex.name);
+          return true;
+        }).slice(0, 14);
+        if (exercises.length < Math.min(3, planned.length)) throw new Error('nevrátil použiteľný tréning.');
+        exercises.forEach(ex => {
+          ex.rir = opts.deload ? 'RIR 3–4' : 'RIR 1–2';
+          const lib = libItem(ex.name);
+          const kneeCare = opts.knee && lib && LEG_MUSCLES.includes(lib.group);
+          if (kneeCare) ex.note = 'Sleduj koleno';
+          // Pri odľahčení nesmie byť váha vyššia, než navrhla appka
+          const planned = base.exercises.find(x => x.name === ex.name);
+          if ((opts.deload || kneeCare) && planned && ex.targetWeight > planned.targetWeight) {
+            ex.targetWeight = planned.targetWeight;
+            ex.sets.forEach(set => { set.weight = planned.targetWeight; });
+          }
+        });
+        return { ...base, exercises, coachNote: String(data.summary || '') };
+      }
+
+      // AI Chat helpers
+      function formatChatHtml(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        const lines = html.split('\n');
+        let out = '';
+        let inList = false;
+        lines.forEach(line => {
+          const trimmed = line.trim();
+          if (/^[-*•]\s+/.test(trimmed)) {
+            if (!inList) { out += '<ul>'; inList = true; }
+            out += '<li>' + trimmed.replace(/^[-*•]\s+/, '') + '</li>';
+          } else {
+            if (inList) { out += '</ul>'; inList = false; }
+            if (trimmed) out += '<p>' + trimmed + '</p>';
+          }
+        });
+        if (inList) out += '</ul>';
+        return out || '<p></p>';
+      }
+
+      // Poistka proti nezmyselnej váhe: strop podľa denníka, pri novom cviku podľa začiatočnej váhy
+      function maxAiWeight(lib) {
+        if (!lib) return 200;
+        const recent = exerciseSessions(lib.name).slice(-8).map(x => x.w);
+        if (recent.length) return Math.max(...recent) + (lib.step || 2.5);
+        return lib.lastWeight * (allEntries().length < 10 ? 1.5 : 3) + (lib.step || 2.5);
+      }
+
+      // Váha, ktorá sa dá naozaj nastaviť: taká, akú už používateľ použil, inak zaokrúhlená na krok
+      function realWeight(w, lib) {
+        const step = (lib && lib.step) || 2.5;
+        if (lib && exerciseSessions(lib.name).slice(-8).some(x => x.w === w)) return w;
+        return Math.round(Math.round(w / step) * step * 100) / 100;
+      }
+
+      function mapAiExercises(aiExList) {
+        const libAll = getDynamicExerciseLibrary();
+        return aiExList.filter(ex => ex && String(ex.name || '').trim()).map((ex, idx) => {
+          const name = normalizeExName(ex.name);
+          const lib = libAll.find(x => x.name.toLowerCase() === name.toLowerCase());
+          const setsCount = Math.max(1, Math.min(6, parseInt(ex.sets, 10) || 3));
+          const repsNum = Math.max(1, Math.min(lib && lib.timed ? 120 : 50, parseInt(ex.reps, 10) || 12));
+          const aiWeight = numOf(ex.weight);
+          const wNum = aiWeight >= 0 ? realWeight(Math.min(aiWeight, maxAiWeight(lib)), lib) : lib ? lib.lastWeight : 0;
+          return {
+            id: lib ? lib.id : ('ai_' + idx + '_' + Date.now()),
+            name: lib ? lib.name : name,
+            muscle: lib ? lib.muscle : 'VLASTNÝ',
+            plan: setsCount + '×' + repsNum,
+            targetWeight: wNum,
+            rir: 'RIR 2',
+            lastInfo: (lib ? lastLine(lib) : 'Navrhol AI Kouč') + (ex.reason ? ' → ' + ex.reason : ''),
+            note: (lib && lib.note) || '',
+            step: lib ? lib.step : 2.5,
+            sets: makeSets(setsCount, wNum, repsNum)
+          };
+        });
+      }
+
+      // Výmena z chatu ide aj počas cvičenia: odcvičené série starého cviku ostanú, nový doplní zvyšok
+      function swapAiExercise(aiEx) {
+        if (workout.locked) {
+          showToast('Tréning je dokončený. Na výmenu ho najprv odomkni na úpravy.');
+          return false;
+        }
+        const newEx = mapAiExercises([aiEx])[0];
+        const wanted = normalizeExName(aiEx.replaces).toLowerCase();
+        const index = workout.exercises.findIndex(ex => normalizeExName(ex.name).toLowerCase() === wanted);
+        if (index === -1) {
+          showToast('Cvik ' + aiEx.replaces + ' už v tréningu nie je');
+          return false;
+        }
+        if (workout.exercises.some((ex, i) => i !== index && normalizeExName(ex.name) === newEx.name)) {
+          showToast(newEx.name + ' už v tréningu máš');
+          return false;
+        }
+        const target = workout;
+        const oldEx = workout.exercises[index];
+        const oldSets = oldEx.sets;
+        const done = oldSets.filter(set => set.done);
+        if (openNoteEx === oldEx) openNoteEx = null;
+        if (done.length) {
+          newEx.sets = newEx.sets.slice(0, Math.max(1, newEx.sets.length - done.length));
+          newEx.plan = newEx.sets.length + '×' + newEx.sets[0].reps;
+          oldEx.sets = done;
+          workout.exercises.splice(index + 1, 0, newEx);
+        } else {
+          workout.exercises[index] = newEx;
+        }
+        saveWorkoutState();
+        renderWorkout();
+        switchTab('workout');
+        offerUndo('Vymenené: ' + oldEx.name + ' za ' + newEx.name, target, () => {
+          const i = target.exercises.indexOf(newEx);
+          if (i === -1) return;
+          if (done.length) { target.exercises.splice(i, 1); oldEx.sets = oldSets; } else target.exercises[i] = oldEx;
+        });
+        return true;
+      }
+
+      // Zamknutý tréning zo staršieho dňa sa už nedopĺňa, návrh sa načíta ako nový
+      function isOldLockedWorkout() {
+        return Boolean(workout.locked) && dateValue(workout.date) < dateValue(formatDateObj(new Date()).date);
+      }
+
+      function appendAiWorkout(wData) {
+        if (isOldLockedWorkout()) {
+          replaceAiWorkout(wData);
+          return;
+        }
+        const existingNames = new Set(workout.exercises.map(e => normalizeExName(e.name).toLowerCase()));
+        const fresh = mapAiExercises(wData.exercises).filter(ex => {
+          const key = ex.name.toLowerCase();
+          if (existingNames.has(key)) return false;
+          existingNames.add(key);
+          return true;
+        });
+        if (!fresh.length) {
+          showToast('Tieto cviky už v tréningu máš');
+          return;
+        }
+        if (workout.locked) {
+          workout.locked = false;
+          workout.editingSaved = true;
+        }
+        workout.exercises.push(...fresh);
+        saveWorkoutState();
+        renderWorkout();
+        switchTab('workout');
+        showToast('Doplnené cviky: ' + fresh.length);
+      }
+
+      function replaceAiWorkout(wData) {
+        const done = getWorkoutStats().doneSets;
+        if (!workout.locked && done > 0 && !window.confirm('Máš už odškrtnutých ' + done + ' sérií. Naozaj chceš nahradiť celý tréning?')) {
+          return;
+        }
+        const targetDate = formatDateObj(nextWorkoutDate());
+        openNoteEx = null;
+        workout = {
+          sessionId: newSessionId(),
+          date: targetDate.date,
+          day: targetDate.day,
+          title: wData.title || 'AI Tréning na mieru',
+          badges: [],
+          intensity: INTENSITY.normal,
+          locked: false,
+          editingSaved: false,
+          wasSaved: false,
+          savedAt: null,
+          exercises: mapAiExercises(wData.exercises)
+        };
+        saveWorkoutState();
+        renderWorkout();
+        switchTab('workout');
+        showToast('AI tréning pripravený na ' + targetDate.day + ' ' + targetDate.date);
+      }
+
+      function renderChat() {
+        updateConnIndicator();
+        const wrap = document.getElementById('chatMessages');
+        wrap.innerHTML = '';
+
+        chatMessages.forEach((m) => {
+          const div = document.createElement('div');
+          div.className = 'chat-bubble ' + (m.role === 'user' ? 'user' : 'ai');
+          if (m.role === 'user') {
+            div.innerHTML = '<div class="chat-msg-text">' + escapeHtml(m.text) + '</div>';
+          } else {
+            div.innerHTML = '<div class="chat-msg-text">' + formatChatHtml(m.text) + '</div>';
+            if (m.proposal) div.appendChild(proposalButtons(m));
+          }
+          wrap.appendChild(div);
+        });
+
+        if (chatBusy) {
+          const loader = document.createElement('div');
+          loader.className = 'chat-bubble ai';
+          loader.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+          wrap.appendChild(loader);
+        }
+
+        requestAnimationFrame(() => { wrap.scrollTop = wrap.scrollHeight; });
+      }
+
+      // Tlačidlá pod odpoveďou, ktorými sa návrh Kouča prenesie do tréningu
+      function proposalButtons(m) {
+        const stack = document.createElement('div');
+        stack.className = 'chat-action-stack';
+        const p = m.proposal;
+        const load = ex => ex.sets + '×' + ex.reps + (Number(ex.weight) > 0 ? ' · ' + ex.weight + ' kg' : '');
+        const add = (label, onclick, secondary) => {
+          const btn = document.createElement('button');
+          btn.className = 'chat-load-btn' + (secondary ? ' secondary' : '');
+          btn.textContent = label;
+          btn.onclick = onclick;
+          stack.appendChild(btn);
+        };
+        if (p.type === 'swap') {
+          mapAiExercises(p.exercises).forEach((shown, i) => {
+            const ex = p.exercises[i];
+            const text = ex.replaces + ' → ' + shown.name + ' (' + load({ sets: shown.sets.length, reps: shown.sets[0].reps, weight: shown.targetWeight }) + ')';
+            add((ex.applied ? '✓ Vymenené: ' : '⇄ Vymeniť: ') + text, () => {
+              if (swapAiExercise(ex)) { ex.applied = true; saveChatState(); }
+            }, ex.applied);
+          });
+        } else {
+          if (!isOldLockedWorkout()) add('➕ Doplniť do tréningu (cviky: ' + p.exercises.length + ', progres ostane)', () => appendAiWorkout(p));
+          if (p.type === 'workout') add(workout.locked ? '⚡ Načítať ako nový ďalší tréning' : '↻ Nahradiť celý dnešný tréning', () => replaceAiWorkout(p), true);
+        }
+        return stack;
+      }
+
+      // Kouč pri ďalšej otázke vidí aj to, čo naposledy navrhol
+      function chatHistoryText(m) {
+        if (!m.proposal) return m.text;
+        return m.text + '\n[Návrh: ' + m.proposal.exercises.map(ex => (ex.replaces ? ex.replaces + ' → ' : '') + ex.name + (ex.applied ? ' (použité)' : '')).join(', ') + ']';
+      }
+
+      function isErrorMessage(m) {
+        return m.role === 'ai' && String(m.text || '').startsWith('⚠️');
+      }
+
+      async function sendChatMessage(text) {
+        const msg = (text || '').trim();
+        if (!msg || chatBusy) return;
+
+        chatMessages.push({ role: 'user', text: msg });
+        saveChatState();
+        chatBusy = true;
+        chatInputEl.value = '';
+        fitChatInput();
+        chatInputEl.blur();
+        document.getElementById('chatSendBtn').disabled = true;
+        renderChat();
+
+        try {
+          const today = formatDateObj(new Date());
+          const data = await api('POST', 'chat', {
+            message: msg,
+            history: chatMessages.slice(0, -1).filter(m => !isErrorMessage(m)).slice(-8).map(m => ({ role: m.role, text: chatHistoryText(m) })),
+            library: EXERCISE_LIBRARY.map(x => x.name),
+            currentWorkout: {
+              dnes: today.day + ' ' + today.date,
+              date: workout.date,
+              title: workout.title,
+              locked: Boolean(workout.locked),
+              intensity: workout.intensity,
+              exercises: workout.exercises.map(e => ({
+                name: e.name,
+                plan: e.plan,
+                sets: e.sets.length,
+                targetWeight: e.targetWeight,
+                doneSets: e.sets.filter(s => s.done).length,
+                actualSets: e.sets.filter(s => s.done).map(s => s.weight + ' kg × ' + s.reps),
+                note: e.note || ''
+              }))
+            }
+          }, 60000);
+          chatMessages.push({ role: 'ai', text: data.reply, proposal: data.proposal || undefined });
+        } catch (err) {
+          chatMessages.push({
+            role: 'ai',
+            text: '⚠️ Odpoveď neprišla: ' + err.message
+          });
+        } finally {
+          chatBusy = false;
+          document.getElementById('chatSendBtn').disabled = false;
+          saveChatState();
+          renderChat();
+        }
+      }
+
+      document.getElementById('chatSendBtn').onclick = () => sendChatMessage(chatInputEl.value);
+      chatInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage(e.target.value);
+        }
+      });
+      document.getElementById('quickPrompts').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-q]');
+        if (!chip) return;
+        sendChatMessage(chip.dataset.q);
+      });
+      document.getElementById('clearChatBtn').onclick = () => {
+        chatMessages = [{
+          role: 'ai',
+          text: 'Chat vyčistený. Tvoj denník stále vidím, s čím ti dnes pomôžem?'
+        }];
+        saveChatState();
+        renderChat();
+      };
+
+      // ---- Ukladanie ----
+      // Tréning sa najprv uloží v mobile a z frontu zmizne až po potvrdení zo servera.
+      // Server ho ukladá podľa id, takže opakované odoslanie nespraví duplikát.
+
+      function entryRows(entry) {
+        return entry.exercises.map(ex => [
+          entry.date, entry.day, entry.title, ex.name, ex.plan || '',
+          ex.weight, ex.reps, ex.intensity || entry.intensity || '', ex.note || ''
+        ].map(v => String(v === undefined || v === null ? '' : v)));
+      }
+
+      function savePending() { return store.set(KEYS.LOCAL_PENDING, localPending); }
+
+      async function syncEntry(id) {
+        const entry = localPending.find(p => p.id === id);
+        if (!entry) return;
+        const saved = {
+          id: id, rev: entry.rev, date: toIsoDate(parseSkDateToObj(entry.date)),
+          title: entry.title, intensity: entry.intensity || '', exercises: entry.exercises
+        };
+        await api('PUT', 'workouts/' + id, saved);
+        logCache.workouts = logCache.workouts.filter(w => w.id !== id).concat(saved);
+        store.set(KEYS.LOG_CACHE, logCache);
+        const current = localPending.find(p => p.id === id);
+        // Medzitým znova upravený tréning ostáva vo fronte
+        if (current && current.rev !== entry.rev) syncAgain = true;
+        else localPending = localPending.filter(p => p.id !== id);
+        savePending();
+      }
+
+      // Odošle celý front. Naraz beží len jedno odosielanie. Vráti null alebo dôvod zlyhania.
+      function syncPending() {
+        if (!code) return Promise.resolve('nie si prihlásený');
+        if (syncPromise) {
+          syncAgain = true;
+          return syncPromise;
+        }
+        syncPromise = (async () => {
+          let failure = null;
+          let sent = 0;
+          do {
+            syncAgain = false;
+            failure = null;
+            for (const id of localPending.map(p => p.id).reverse()) {
+              try {
+                await syncEntry(id);
+                sent++;
+              } catch (e) {
+                failure = e.message;
+                if (connState !== 'ok') break;
+              }
+            }
+          } while (syncAgain && !failure);
+          return { failure, sent };
+        })().then(async ({ failure, sent }) => {
+          syncPromise = null;
+          if (sent) await fetchLog(true);
+          else if (activeTab === 'history') renderHistory();
+          return failure;
+        });
+        if (activeTab === 'history') renderHistory();
+        return syncPromise;
+      }
+
+      function autoSync() {
+        if (!code || !me) return;
+        pushPlan();
+        if (localPending.length) {
+          const count = localPending.length;
+          syncPending().then(failure => {
+            if (!failure) showToast(count === 1 ? 'Čakajúci tréning je odoslaný ✓' : 'Čakajúce tréningy sú odoslané ✓');
+          });
+        } else if (Date.now() - (logCache.fetchedAt || 0) > 5 * 60000) {
+          fetchLog(true);
+        }
+      }
+
+      // ---- Hodnotenie tréningu od AI Kouča ----
+      let reviewBusy = null; // id tréningu, ktorý sa práve hodnotí
+
+      function reviewHtml(id, review) {
+        if (!coachEnabled()) return '';
+        if (reviewBusy === id) return '<div class="coach-box">✦ AI Kouč hodnotí tréning...</div>';
+        if (!review) return aiOn() ? '<button type="button" class="btn btn-secondary btn-sm" data-review="' + escapeHtml(id) + '" style="margin-bottom:12px;">✦ Vyhodnotiť s AI Koučom</button>' : '';
+        const part = (title, items) => (items && items.length
+          ? '<strong>' + title + '</strong><ul>' + items.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul>' : '');
+        return '<div class="coach-box"><p>✦ ' + escapeHtml(review.summary) + '</p>' +
+          part('Zlepšenie', review.improved) + part('Na čo si dať pozor', review.watch) + part('Nabudúce', review.next) + '</div>';
+      }
+
+      function refreshReview() {
+        if (workout.locked) renderWorkout();
+        if (activeTab === 'history') renderHistory();
+      }
+
+      async function requestReview(id) {
+        if (!aiOn() || reviewBusy) return;
+        if (localPending.some(p => p.id === id)) { showToast('Tréning ešte čaká na odoslanie'); return; }
+        reviewBusy = id;
+        refreshReview();
+        try {
+          const review = (await api('POST', 'coach/review', { id }, 90000)).review;
+          const saved = logCache.workouts.find(w => w.id === id);
+          if (saved) { saved.review = review; store.set(KEYS.LOG_CACHE, logCache); }
+          if (workout.sessionId === id && workout.locked) { workout.review = review; saveWorkoutState(); }
+        } catch (err) {
+          showToast('Hodnotenie neprišlo: ' + err.message);
+        } finally {
+          reviewBusy = null;
+          refreshReview();
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-review]');
+        if (btn) requestReview(btn.dataset.review);
+      });
+
+      function buildEntry() {
+        const exercises = [];
+        workout.exercises.forEach(ex => {
+          const completed = ex.sets.filter(s => s.done);
+          if (!completed.length) return;
+          const weights = completed.map(s => s.weight);
+          const uniqueW = [...new Set(weights)];
+          exercises.push({
+            name: ex.name,
+            plan: ex.plan || (ex.sets.length + '×' + ex.sets[0].reps),
+            weight: uniqueW.length === 1 ? (uniqueW[0] + ' kg') : weights.map(w => w + ' kg').join(' / '),
+            reps: completed.map(s => s.reps).join(' / '),
+            note: String(ex.note || '').trim()
+          });
+        });
+        return {
+          id: workout.sessionId,
+          rev: newSessionId(),
+          date: workout.date,
+          day: workout.day,
+          title: workout.title,
+          intensity: workout.intensity,
+          synced: false,
+          exercises: exercises
+        };
+      }
+
+      document.getElementById('finishWorkoutBtn').onclick = async () => {
+        const st = getWorkoutStats();
+        if (!st.doneSets) {
+          showToast('Najprv odškrtni aspoň 1 odcvičenú sériu ✓');
+          return;
+        }
+        const open = st.totalSets - st.doneSets;
+        if (open > 0 && !window.confirm('Neodškrtnuté série: ' + open + '. Do denníka sa neuložia.\n\nDokončiť tréning aj tak?')) {
+          return;
+        }
+
+        const entry = buildEntry();
+        const isEdit = Boolean(workout.wasSaved);
+        const before = localPending;
+        localPending = [entry].concat(localPending.filter(p => p.id !== entry.id));
+        if (!savePending()) {
+          localPending = before;
+          showToast('Mobil nemá miesto na uloženie. Tréning ostáva otvorený.');
+          return;
+        }
+
+        openNoteEx = null;
+        workout.locked = true;
+        workout.editingSaved = false;
+        workout.wasSaved = true;
+        workout.review = null;
+        rememberExercises();
+        workout.savedAt = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+        saveWorkoutState();
+        renderWorkout();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        showToast('Ukladám...');
+        const failure = await syncPending();
+        showToast(failure
+          ? 'Uložené v mobile, odošle sa neskôr: ' + failure
+          : (isEdit ? 'Úpravy uložené ✓' : 'Uložené a zamknuté ✓'));
+        if (!failure) requestReview(entry.id);
+      };
+
+      // Render History Tab
+      function renderHistory() {
+        const wrap = document.getElementById('tab-history');
+        const allWorkouts = buildHistory();
+
+        const syncBarHtml =
+          '<div class="sync-bar">' +
+            '<div class="sync-meta">' +
+              '<strong>' + (logLoading ? 'Načítavam denník...' : ('Tréningy: ' + allWorkouts.length)) + '</strong>' +
+              '<span>' + (logCache.updatedAt ? ('Aktualizované ' + logCache.updatedAt) : 'Zatiaľ nenačítané') + '</span>' +
+            '</div>' +
+            '<button class="btn btn-secondary btn-sm" id="refreshHistBtn"' + (logLoading ? ' disabled' : '') + '>↻ Obnoviť</button>' +
+          '</div>';
+
+        if (!allWorkouts.length) {
+          wrap.innerHTML = syncBarHtml +
+            '<section class="card"><p style="color:var(--muted); margin:0;">Zatiaľ tu nie je žiadny tréning.</p></section>';
+          document.getElementById('refreshHistBtn').onclick = () => fetchLog(false);
+          return;
+        }
+
+        const visible = allWorkouts.slice(0, historyLimit);
+        let cardsHtml = '';
+        visible.forEach((h, idx) => {
+          const exRows = h.exercises.map(ex =>
+            '<div class="history-ex">' +
+              '<span><strong>' + escapeHtml(normalizeExName(ex.name)) + '</strong>' + (ex.note ? '<div style="font-size:11px; color:#fcd34d;">⚠ ' + escapeHtml(ex.note) + '</div>' : '') + '</span>' +
+              '<span style="color:var(--muted); text-align:right; flex-shrink:0;">' + escapeHtml(ex.weight + ' · ' + ex.reps) + '</span>' +
+            '</div>'
+          ).join('');
+
+          const syncChip = h.synced
+            ? '<span class="chip emerald">✓ Uložené</span>'
+            : '<span class="chip amber">● Čaká na odoslanie</span>';
+
+          cardsHtml +=
+            '<section class="card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
+                '<div class="workout-date" style="margin:0;">📅 ' + escapeHtml((h.day ? h.day + ' ' : '') + h.date) + '</div>' +
+                syncChip +
+              '</div>' +
+              '<h2 style="font-size:16.5px; font-weight:800; margin:4px 0 10px;">' + escapeHtml(h.title) + '</h2>' +
+              '<div>' + exRows + '</div>' +
+              '<div style="margin-top:12px;">' + (h.synced ? reviewHtml(h.id, h.review) : '') + '</div>' +
+              '<div style="display:flex; gap:8px; margin-top:12px;">' +
+                '<button class="btn btn-secondary btn-sm" data-hact="copy" data-idx="' + idx + '">Kopírovať riadky</button>' +
+                (!h.synced ? '<button class="btn btn-primary btn-sm" data-hact="sync" data-id="' + escapeHtml(h.id) + '"' + (syncPromise ? ' disabled' : '') + '>' + (syncPromise ? 'Odosielam...' : 'Odoslať teraz') + '</button>' : '') +
+              '</div>' +
+            '</section>';
+        });
+
+        const moreBtnHtml = allWorkouts.length > historyLimit
+          ? '<button class="btn btn-secondary" id="loadMoreHistBtn">Zobraziť staršie tréningy (' + (allWorkouts.length - historyLimit) + ' ďalších)</button>'
+          : '';
+
+        wrap.innerHTML = syncBarHtml + cardsHtml + moreBtnHtml;
+
+        document.getElementById('refreshHistBtn').onclick = () => fetchLog(false);
+        const moreBtn = document.getElementById('loadMoreHistBtn');
+        if (moreBtn) {
+          moreBtn.onclick = () => { historyLimit += 20; renderHistory(); };
+        }
+      }
+
+      document.getElementById('tab-history').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-hact]');
+        if (!btn) return;
+        const act = btn.dataset.hact;
+
+        if (act === 'copy') {
+          const allWorkouts = buildHistory();
+          const h = allWorkouts[Number(btn.dataset.idx)];
+          if (!h) return;
+          const tsv = h.exercises.map(ex =>
+            [h.date, h.day, h.title, ex.name, ex.plan || '', ex.weight, ex.reps, ex.intensity || '', ex.note || ''].join('\t')
+          ).join('\n');
+          try {
+            await navigator.clipboard.writeText(tsv);
+            showToast('Skopírované do schránky');
+          } catch (err) {
+            showToast('Kopírovanie zlyhalo');
+          }
+        } else if (act === 'sync') {
+          if (syncPromise) return;
+          showToast('Odosielam...');
+          const failure = await syncPending();
+          showToast(failure ? 'Odoslanie zlyhalo: ' + failure : 'Odoslané ✓');
+        }
+      });
+
+      // Render Progress Tab
+      function renderProgress() {
+        const wrap = document.getElementById('tab-progress');
+        const seriesMap = buildProgress();
+        const names = Object.keys(seriesMap)
+          .filter(k => seriesMap[k].length >= 1)
+          .sort((a, b) => seriesMap[b].length - seriesMap[a].length);
+
+        const syncBarHtml =
+          '<div class="sync-bar">' +
+            '<div class="sync-meta">' +
+              '<strong>' + (logLoading ? 'Načítavam denník...' : ('Cviky v grafoch: ' + names.length)) + '</strong>' +
+              '<span>' + (logCache.updatedAt ? ('Aktualizované ' + logCache.updatedAt) : 'Zatiaľ nenačítané') + '</span>' +
+            '</div>' +
+            '<button class="btn btn-secondary btn-sm" id="refreshProgBtn"' + (logLoading ? ' disabled' : '') + '>↻ Obnoviť</button>' +
+          '</div>';
+
+        if (!names.length) {
+          wrap.innerHTML = syncBarHtml +
+            '<section class="card"><p style="color:var(--muted); margin:0;">Grafy sa ukážu po prvom uloženom tréningu.</p></section>';
+          document.getElementById('refreshProgBtn').onclick = () => fetchLog(false);
+          return;
+        }
+
+        if (!seriesMap[selectedProgressEx]) selectedProgressEx = names[0];
+
+        const allPts = seriesMap[selectedProgressEx];
+        const bodyweight = allPts.every(p => p.max === 0);
+        const metrics = bodyweight
+          ? [['reps', 'Opakovania']]
+          : [['max', 'Max. váha'], ['ton', 'Tonáž'], ['rm', 'Odhad maxima']];
+        const usable = metrics.filter(([k]) => allPts.some(p => p[k] !== null));
+        const metric = (usable.find(([k]) => k === progressMetric) || usable[0] || metrics[0])[0];
+        const unit = metric === 'reps' ? ' op.' : ' kg';
+        const show = n => (Math.round(n * 10) / 10).toLocaleString('sk-SK');
+        // Niektoré staršie záznamy nemajú presné opakovania, tonáž a odhad sa z nich nedá spočítať
+        const pts = allPts.filter(p => p[metric] !== null).map(p => ({ d: p.d, w: p[metric] }));
+        const weights = pts.map(p => p.w);
+        const maxW = Math.max(...weights);
+        const lastW = weights[weights.length - 1];
+        const firstW = weights[0];
+        const diff = Math.round((lastW - firstW) * 10) / 10;
+
+        const chartPts = pts.slice(-18);
+        const cWeights = chartPts.map(p => p.w);
+        const W = 340, H = 175, padL = 34, padR = 16, padT = 18, padB = 26;
+        const minVal = Math.min(...cWeights) * 0.9;
+        const maxVal = Math.max(...cWeights) * 1.06 || 10;
+        const range = Math.max(1, maxVal - minVal);
+
+        const coords = chartPts.map((p, i) => {
+          const x = padL + (chartPts.length > 1 ? (i / (chartPts.length - 1)) * (W - padL - padR) : (W - padL - padR) / 2);
+          const y = padT + (1 - (p.w - minVal) / range) * (H - padT - padB);
+          return { x, y, d: p.d, w: p.w };
+        });
+
+        const polyPts = coords.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+        const areaPts = coords.length
+          ? coords[0].x.toFixed(1) + ',' + (H - padB) + ' ' + polyPts + ' ' + coords[coords.length - 1].x.toFixed(1) + ',' + (H - padB)
+          : '';
+
+        const labelStep = Math.max(1, Math.ceil(coords.length / 5));
+        const dotsSvg = coords.map((c, idx) =>
+          '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.6" fill="#10b981" stroke="#080c14" stroke-width="1.4"/>' +
+          ((idx === 0 || idx === coords.length - 1 || idx % labelStep === 0)
+            ? '<text x="' + c.x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8fa0bc" font-size="9">' + escapeHtml(c.d) + '</text>'
+            : '')
+        ).join('');
+
+        const optsHtml = names.map(n =>
+          '<option value="' + escapeHtml(n) + '"' + (n === selectedProgressEx ? ' selected' : '') + '>' + escapeHtml(n) + ' (' + seriesMap[n].length + '×)</option>'
+        ).join('');
+
+        wrap.innerHTML =
+          syncBarHtml +
+          '<section class="card">' +
+            '<label class="field-label" style="margin-top:0;">Vyber cvik</label>' +
+            '<select class="select-input" id="progressSelect">' + optsHtml + '</select>' +
+            '<div class="date-chips" style="margin-top:10px;">' + usable.map(([k, label]) =>
+              '<button type="button" class="date-chip' + (k === metric ? ' selected' : '') + '" data-metric="' + k + '">' + label + '</button>').join('') + '</div>' +
+            '<div class="stat-grid">' +
+              '<div class="stat-box"><div class="val">' + show(maxW) + unit + '</div><div class="lbl">Rekord (PR)</div></div>' +
+              '<div class="stat-box"><div class="val">' + show(lastW) + unit + '</div><div class="lbl">Naposledy</div></div>' +
+              '<div class="stat-box"><div class="val">' + (diff >= 0 ? '+' : '') + show(diff) + unit + '</div><div class="lbl">Posun od štartu</div></div>' +
+            '</div>' +
+            '<div class="chart-box">' +
+              '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:auto; display:block;">' +
+                '<defs><linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>' +
+                '<line x1="' + padL + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + padT + '" stroke="#223047" stroke-dasharray="3,3"/>' +
+                '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#223047"/>' +
+                '<text x="4" y="' + (padT + 4) + '" fill="#8fa0bc" font-size="9.5">' + Math.round(maxVal) + '</text>' +
+                '<text x="4" y="' + (H - padB) + '" fill="#8fa0bc" font-size="9.5">' + Math.round(minVal) + '</text>' +
+                '<polygon points="' + areaPts + '" fill="url(#gFill)"/>' +
+                '<polyline points="' + polyPts + '" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+                dotsSvg +
+              '</svg>' +
+            '</div>' +
+          '</section>';
+
+        document.getElementById('refreshProgBtn').onclick = () => fetchLog(false);
+        wrap.querySelectorAll('[data-metric]').forEach(b => {
+          b.onclick = () => { progressMetric = b.dataset.metric; renderProgress(); };
+        });
+        document.getElementById('progressSelect').onchange = (e) => {
+          selectedProgressEx = e.target.value;
+          renderProgress();
+        };
+      }
+
+      // Tabs
+      function switchTab(tab) {
+        activeTab = tab;
+        const isChat = tab === 'chat';
+        document.documentElement.classList.toggle('chat-mode', isChat);
+        document.body.classList.toggle('chat-mode', isChat);
+        if (!isChat) {
+          syncChatViewport();
+        }
+        document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
+        document.getElementById('tab-chat').classList.toggle('hidden', !isChat);
+        document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
+        document.getElementById('tab-progress').classList.toggle('hidden', tab !== 'progress');
+        document.getElementById('progressBarWrap').classList.toggle('hidden', tab !== 'workout');
+        document.querySelectorAll('.nav-item').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        placeNavBubble();
+        if (isChat) {
+          window.scrollTo(0, 0);
+          renderChat();
+          syncChatViewport();
+        }
+        if (tab === 'history') {
+          renderHistory();
+          if (!logCache.updatedAt) fetchLog(true);
+        }
+        if (tab === 'progress') {
+          renderProgress();
+          if (!logCache.updatedAt) fetchLog(true);
+        }
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.onclick = () => switchTab(btn.dataset.tab);
+      });
+
+      // Modals
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.onclick = () => closeModal(btn.dataset.close);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bg => {
+        bg.addEventListener('click', (e) => {
+          if (e.target === bg) bg.classList.remove('open');
+        });
+      });
+
+      function placeNavBubble() {
+        const shown = [...document.querySelectorAll('.nav-item:not(.hidden)')];
+        const inner = document.querySelector('.bottom-nav-inner');
+        inner.style.setProperty('--tabs', shown.length);
+        inner.style.setProperty('--tab', Math.max(0, shown.findIndex(b => b.dataset.tab === activeTab)));
+      }
+
+      function applyCoachSetting() {
+        document.querySelector('.nav-item[data-tab="chat"]').classList.toggle('hidden', !coachEnabled());
+        placeNavBubble();
+        if (activeTab === 'chat' && !coachEnabled()) switchTab('workout');
+      }
+
+      // Účet, prihlásenie a nastavenia
+      function setMe(user) {
+        me = user;
+        store.set(KEYS.USER, me);
+        applyCoachSetting();
+        updateConnIndicator();
+      }
+
+      // ---- Vlastný plán: počet dní = počet zameraní, v každom si používateľ vyberie partie ----
+      const SUGGESTED_SPLITS = {
+        1: [['glutes', 'quads', 'hamstrings', 'back', 'chest', 'shoulders', 'abs']],
+        2: [['glutes', 'quads', 'hamstrings', 'calves', 'abs'], ['back', 'chest', 'shoulders', 'biceps', 'triceps']],
+        3: [['glutes', 'quads', 'hamstrings', 'calves'], ['back', 'chest', 'shoulders', 'biceps', 'triceps'], ['glutes', 'adductors', 'abductors', 'back', 'abs']],
+        4: [['glutes', 'quads', 'calves'], ['back', 'biceps', 'abs'], ['glutes', 'hamstrings', 'adductors', 'abductors'], ['chest', 'shoulders', 'triceps']],
+        5: [['glutes', 'quads', 'calves'], ['back', 'biceps'], ['glutes', 'hamstrings', 'adductors', 'abductors'], ['chest', 'shoulders', 'triceps'], ['lower_back', 'abs', 'obliques']],
+        6: [['quads', 'calves'], ['back', 'biceps'], ['chest', 'triceps'], ['glutes', 'hamstrings'], ['shoulders', 'abs'], ['adductors', 'abductors', 'obliques']],
+        7: [['quads', 'calves'], ['back', 'biceps'], ['chest', 'triceps'], ['glutes', 'hamstrings'], ['shoulders'], ['adductors', 'abductors'], ['lower_back', 'abs', 'obliques']]
+      };
+      let planDraft = []; // [{ name, muscles, exercises }], prázdny názov = pomenuje sa podľa partií
+      let planTouched = false;
+
+      function autoFocusName(muscles) {
+        if (!muscles.length) return 'Vyber partie';
+        if (muscles.length <= 3) return muscles.map((m, i) => (i ? MUSCLES[m].toLowerCase() : MUSCLES[m])).join(' + ');
+        const lower = muscles.filter(m => LEG_MUSCLES.includes(m)).length;
+        const core = muscles.filter(m => ['abs', 'obliques', 'lower_back'].includes(m)).length;
+        if (lower + core === muscles.length) return 'Spodok tela';
+        return lower ? 'Celé telo' : 'Vršok tela';
+      }
+
+      const suggestedPlan = days => SUGGESTED_SPLITS[days].map(muscles => ({ name: '', muscles: muscles.slice() }));
+
+      function resizePlan(days) {
+        if (!planTouched) { planDraft = suggestedPlan(days); return; }
+        while (planDraft.length < days) planDraft.push({ name: '', muscles: [] });
+      }
+
+      const focusExercisesHtml = f => (f.exercises && f.exercises.length
+        ? '<strong style="color:var(--text);">Cviky:</strong> ' + escapeHtml(f.exercises.join(', ')) +
+          '<br><button type="button" class="link-btn emerald" data-reset-ex style="margin-top:6px;">Vybrať cviky nanovo</button>'
+        : 'Cviky vyberie appka podľa toho, čo najčastejšie cvičíš. Po tréningu si ich zapamätá.');
+
+      function renderPlanEditor(wrap) {
+        const days = Number(wrap.querySelector('[data-set="days"]').value);
+        wrap.querySelector('[data-plan]').innerHTML = planDraft.slice(0, days).map((f, i) =>
+          '<div class="custom-ex-box" data-focus-idx="' + i + '">' +
+            '<label class="field-label" style="margin-top:0;">Zameranie ' + (i + 1) + '</label>' +
+            '<input type="text" class="text-input" data-plan-name maxlength="60" autocomplete="off" aria-label="Názov zamerania ' + (i + 1) + '" value="' + escapeHtml(f.name) + '" placeholder="' + escapeHtml(autoFocusName(f.muscles)) + '" />' +
+            '<div class="muscle-chips">' + Object.entries(MUSCLES).map(([key, label]) =>
+              '<button type="button" class="muscle-chip" data-muscle="' + key + '" aria-pressed="' + f.muscles.includes(key) + '">' + label + '</button>').join('') +
+            '</div>' +
+            '<div data-focus-ex style="font-size:12px; line-height:1.5; color:var(--muted); margin-top:10px;">' + focusExercisesHtml(f) + '</div>' +
+          '</div>').join('');
+      }
+
+      function mountProfile(wrap) {
+        wrap.innerHTML = profileHtml(me.settings);
+        const saved = userPlan();
+        planTouched = saved.length > 0;
+        planDraft = saved.map(f => ({ name: f.name === autoFocusName(f.muscles) ? '' : f.name, muscles: f.muscles.slice(), exercises: f.exercises }));
+        resizePlan(Number(wrap.querySelector('[data-set="days"]').value));
+        renderPlanEditor(wrap);
+      }
+
+      function readPlan(days) {
+        const names = new Set();
+        return planDraft.slice(0, days).map((f, i) => {
+          if (!f.muscles.length) throw new Error('v zameraní ' + (i + 1) + ' vyber aspoň jednu partiu');
+          // Názvy musia byť rôzne, podľa nich sa v denníku hľadá posledný rovnaký tréning
+          const base = f.name.trim() || autoFocusName(f.muscles);
+          let name = base;
+          for (let n = 2; names.has(name); n++) name = base + ' ' + n;
+          names.add(name);
+          return { name, muscles: f.muscles, exercises: f.exercises || [] };
+        });
+      }
+
+      ['welcomeProfile', 'settingsProfile'].forEach(id => {
+        const wrap = document.getElementById(id);
+        wrap.addEventListener('change', (e) => {
+          if (e.target.dataset.set !== 'days') return;
+          resizePlan(Number(e.target.value));
+          renderPlanEditor(wrap);
+        });
+        wrap.addEventListener('input', (e) => {
+          if (!e.target.matches('[data-plan-name]')) return;
+          planTouched = true;
+          planDraft[e.target.closest('[data-focus-idx]').dataset.focusIdx].name = e.target.value;
+        });
+        wrap.addEventListener('click', (e) => {
+          if (e.target.closest('[data-reset-plan]')) {
+            if (!window.confirm('Začať plán odznova? Zamerania, partie aj zapamätané cviky sa nahradia návrhom. Tréningy v histórii ostanú. Platí to až po uložení.')) return;
+            planTouched = false;
+            resizePlan(Number(wrap.querySelector('[data-set="days"]').value));
+            renderPlanEditor(wrap);
+            return;
+          }
+          if (e.target.closest('[data-reset-ex]')) {
+            const f = planDraft[e.target.closest('[data-focus-idx]').dataset.focusIdx];
+            f.exercises = [];
+            e.target.closest('[data-focus-ex]').innerHTML = focusExercisesHtml(f);
+            return;
+          }
+          const chip = e.target.closest('[data-muscle]');
+          if (!chip) return;
+          const box = chip.closest('[data-focus-idx]');
+          const focus = planDraft[box.dataset.focusIdx];
+          const on = !focus.muscles.includes(chip.dataset.muscle);
+          if (on && focus.muscles.length >= MAX_MUSCLES) { showToast('V jednom tréningu môže byť najviac ' + MAX_MUSCLES + ' partií'); return; }
+          planTouched = true;
+          focus.muscles = Object.keys(MUSCLES).filter(m => (m === chip.dataset.muscle ? on : focus.muscles.includes(m)));
+          if (!on) focus.exercises = (focus.exercises || []).filter(n => !libItem(n) || libItem(n).group !== chip.dataset.muscle);
+          box.querySelector('[data-focus-ex]').innerHTML = focusExercisesHtml(focus);
+          chip.setAttribute('aria-pressed', on);
+          box.querySelector('[data-plan-name]').placeholder = autoFocusName(focus.muscles);
+        });
+      });
+
+      function profileHtml(s) {
+        const opt = (v, label, cur) => '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + label + '</option>';
+        const toggle = (name, title, hint, on) =>
+          '<label class="toggle-row"><div><strong style="font-size:13.5px; display:block;">' + title + '</strong>' +
+          '<span style="font-size:11.5px; color:var(--muted);">' + hint + '</span></div>' +
+          '<input type="checkbox" data-set="' + name + '"' + (on ? ' checked' : '') + ' /></label>';
+        return '<label class="field-label">Koľkokrát týždenne pôjdeš cvičiť?</label>' +
+          '<select class="select-input" data-set="days">' + [1, 2, 3, 4, 5, 6, 7].map(n => opt(n, n + '×', s.days || 3)).join('') + '</select>' +
+          '<label class="field-label">Tvoj plán</label>' +
+            '<p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">Každý deň má svoje zameranie. Partie v ňom si zapni a vypni podľa seba, návrh je len na začiatok. Cviky sa v zameraní opakujú, kým ich nevymeníš.</p>' +
+            '<div data-plan></div>' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-reset-plan>Začať plán odznova</button>' +
+          '<label class="field-label">Potrebuješ niečo šetriť?</label>' +
+          toggle('shoulders', 'Ramená', 'Generátor vynechá tlaky a izolácie ramien', s.shoulders) +
+          toggle('knee', 'Koleno', 'Generátor zníži váhy na nohách', s.knee) +
+          '<label class="field-label">AI Kouč</label>' +
+          toggle('coach', 'Zapnúť AI Kouča', 'Skladá tréningy, radí v chate a po tréningu hodnotí progres. Tvoje tréningy a poznámky sa na to posielajú do OpenAI. Po vypnutí sa AI v appke nepoužije.', s.coach);
+      }
+
+      function readProfile(wrap) {
+        const out = { consentAt: me.settings.consentAt || new Date().toISOString() };
+        wrap.querySelectorAll('[data-set]').forEach(el => { out[el.dataset.set] = el.type === 'checkbox' ? el.checked : el.value; });
+        out.plan = readPlan(Number(out.days));
+        return out;
+      }
+
+      function showLogin(msg) {
+        document.getElementById('loginError').textContent = msg || '';
+        document.getElementById('welcomeGate').classList.add('hidden');
+        document.getElementById('loginGate').classList.remove('hidden');
+      }
+
+      function showWelcome() {
+        document.getElementById('welcomeName').textContent = me.name;
+        mountProfile(document.getElementById('welcomeProfile'));
+        document.getElementById('consentBox').checked = Boolean(me.settings.consentAt);
+        document.getElementById('loginGate').classList.add('hidden');
+        document.getElementById('welcomeGate').classList.remove('hidden');
+      }
+
+      function clearLocal() {
+        Object.values(KEYS).forEach(k => window.localStorage.removeItem(k));
+      }
+
+      document.getElementById('loginForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const val = document.getElementById('loginCode').value.trim();
+        const btn = document.getElementById('loginBtn');
+        if (!val || btn.disabled) return;
+        btn.disabled = true;
+        document.getElementById('loginError').textContent = '';
+        try {
+          const user = (await api('GET', 'me', undefined, 20000, val)).user;
+          if (me && me.id !== user.id) {
+            if (localPending.length && !window.confirm('V mobile sú neodoslané tréningy iného používateľa. Naozaj ich chceš zahodiť?')) return;
+            clearLocal();
+            localPending = [];
+            logCache = { updatedAt: null, workouts: [] };
+            workout = null;
+            chatMessages = chatMessages.slice(0, 1);
+          }
+          code = val;
+          store.set(KEYS.CODE, code);
+          setMe(user);
+          document.getElementById('loginCode').value = '';
+          if (localPending.length) await syncPending();
+          // História musí byť v mobile skôr, než sa z nej navrhne prvý tréning
+          if (!await fetchLog(true)) throw new Error('Denník sa nenačítal, skús to znova.');
+          if (me.settings.consentAt && !needsPlan()) startApp(); else showWelcome();
+        } catch (err) {
+          document.getElementById('loginError').textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      document.getElementById('welcomeForm').onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          setMe((await api('PUT', 'settings', readProfile(document.getElementById('welcomeProfile')))).user);
+          if (workout && isUntouched()) workout = null;
+          startApp();
+        } catch (err) {
+          showToast('Neuložené: ' + err.message);
+        }
+      };
+
+      // Pripravený tréning, v ktorom ešte nie je nič odcvičené ani uložené
+      function isUntouched() {
+        return !workout.locked && !workout.wasSaved && !getWorkoutStats().doneSets;
+      }
+
+      function openSettings() {
+        document.getElementById('setName').textContent = me.name;
+        document.getElementById('connStatusBox').textContent = localPending.length
+          ? 'Na odoslanie čaká: ' + localPending.length
+          : (logCache.updatedAt ? 'Všetko uložené · ' + logCache.updatedAt : '');
+        mountProfile(document.getElementById('settingsProfile'));
+        document.getElementById('deleteMeBtn').classList.toggle('hidden', me.admin);
+        document.getElementById('adminBox').classList.toggle('hidden', !me.admin);
+        document.getElementById('newCodeBox').classList.add('hidden');
+        openModal('settingsModal');
+        document.getElementById('aiKeyStatus').textContent = me.coachReady
+          ? 'OpenAI kľúč je na serveri pridaný.'
+          : 'OpenAI kľúč na serveri chýba, tréningy zatiaľ skladá appka.';
+        if (me.admin) loadUsers();
+      }
+      document.getElementById('openSettingsBtn').onclick = openSettings;
+
+      document.getElementById('saveProfileBtn').onclick = async () => {
+        try {
+          const before = JSON.stringify(userPlan());
+          setMe((await api('PUT', 'settings', readProfile(document.getElementById('settingsProfile')))).user);
+          store.set(KEYS.PLAN_DIRTY, false);
+          renderWorkout();
+          closeModal('settingsModal');
+          showToast('Nastavenia uložené');
+          if (JSON.stringify(userPlan()) !== before && isUntouched() && window.confirm('Plán je uložený. Pripraviť podľa neho aj dnešný tréning?')) {
+            openNoteEx = null;
+            workout = createDefaultWorkout();
+            saveWorkoutState();
+            renderWorkout();
+          }
+        } catch (err) {
+          showToast('Neuložené: ' + err.message);
+        }
+      };
+
+      document.getElementById('exportBtn').onclick = async () => {
+        const name = 'igainz-dennik-' + toIsoDate(new Date()) + '.json';
+        const body = JSON.stringify({ name: me.name, exportedAt: new Date().toISOString(), workouts: allEntries() }, null, 2);
+        const file = new File([body], name, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') showToast('Súbor sa nepodarilo uložiť'); }
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      };
+
+      document.getElementById('logoutBtn').onclick = () => {
+        const msg = localPending.length
+          ? 'Neodoslané tréningy: ' + localPending.length + '. Odhlásením o ne prídeš.\n\nNaozaj sa odhlásiť?'
+          : 'Odhlásiť sa? Denník ostane uložený a po zadaní kódu sa vráti.';
+        if (!window.confirm(msg)) return;
+        clearLocal();
+        window.location.reload();
+      };
+
+      document.getElementById('deleteMeBtn').onclick = async () => {
+        if (window.prompt('Natrvalo sa zmažú všetky tvoje tréningy aj účet. Ak to chceš, napíš ZMAZAT') !== 'ZMAZAT') return;
+        try {
+          await api('DELETE', 'me');
+          clearLocal();
+          window.location.reload();
+        } catch (err) {
+          showToast('Nezmazané: ' + err.message);
+        }
+      };
+
+      // Správa kamarátov (len správca)
+      async function loadUsers() {
+        const wrap = document.getElementById('adminUsers');
+        try {
+          const users = (await api('GET', 'admin/users')).users;
+          wrap.innerHTML = users.map(u =>
+            '<div class="history-ex"><span>' + escapeHtml(u.name) + '</span>' +
+            '<button type="button" class="link-btn" data-recode="' + escapeHtml(u.id) + '" data-name="' + escapeHtml(u.name) + '">Nový kód</button></div>').join('');
+        } catch (err) {
+          wrap.textContent = 'Zoznam sa nenačítal: ' + err.message;
+        }
+      }
+
+      function showCode(name, newCode) {
+        const box = document.getElementById('newCodeBox');
+        box.innerHTML = '<div style="font-size:12.5px; color:var(--muted);">Kód pre ' + escapeHtml(name) + ' (ukáže sa len teraz):</div>' +
+          '<div style="font-size:17px; font-weight:800; margin:6px 0; user-select:all; -webkit-user-select:all;">' + escapeHtml(newCode) + '</div>' +
+          '<button type="button" class="btn btn-secondary btn-sm">Kopírovať</button>';
+        box.querySelector('button').onclick = () => navigator.clipboard.writeText(newCode)
+          .then(() => showToast('Kód skopírovaný'), () => showToast('Kopírovanie zlyhalo'));
+        box.classList.remove('hidden');
+      }
+
+      document.getElementById('addUserBtn').onclick = async () => {
+        const inp = document.getElementById('newUserName');
+        if (!inp.value.trim()) { showToast('Zadaj prezývku'); return; }
+        try {
+          const r = await api('POST', 'admin/users', { name: inp.value.trim() });
+          inp.value = '';
+          showCode(r.name, r.code);
+          loadUsers();
+        } catch (err) {
+          showToast('Nevytvorené: ' + err.message);
+        }
+      };
+
+      document.getElementById('adminUsers').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-recode]');
+        if (!btn || !window.confirm('Vytvoriť nový kód pre ' + btn.dataset.name + '? Starý hneď prestane platiť.')) return;
+        try {
+          const r = await api('POST', 'admin/users/' + btn.dataset.recode + '/code');
+          if (btn.dataset.recode === me.id) { code = r.code; store.set(KEYS.CODE, code); }
+          showCode(btn.dataset.name, r.code);
+        } catch (err) {
+          showToast('Nevytvorené: ' + err.message);
+        }
+      });
+
+      document.getElementById('resetTodayBtn').onclick = () => {
+        if (!workout.locked && getWorkoutStats().doneSets > 0 &&
+            !window.confirm('Máš rozcvičený tréning. Naozaj ho chceš zahodiť a načítať predvolený?')) {
+          return;
+        }
+        openNoteEx = null;
+        workout = createDefaultWorkout();
+        saveWorkoutState();
+        closeModal('settingsModal');
+        renderWorkout();
+        showToast('Predvolený dnešný tréning obnovený');
+      };
+
+      // Init
+      function startApp() {
+        if (!workout) { workout = createDefaultWorkout(); saveWorkoutState(); }
+        document.getElementById('loginGate').classList.add('hidden');
+        document.getElementById('welcomeGate').classList.add('hidden');
+        applyCoachSetting();
+        updateConnIndicator();
+        renderWorkout();
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      }
+
+      if (!code || !me) {
+        showLogin();
+      } else if (!me.settings.consentAt) {
+        showWelcome();
+      } else {
+        startApp();
+        if (localPending.length) autoSync(); else fetchLog(true);
+        api('GET', 'me').then(d => {
+          if (store.get(KEYS.PLAN_DIRTY, false)) { pushPlan(); return; }
+          const hadPlan = !needsPlan();
+          setMe(d.user);
+          if (workout.locked) renderWorkout();
+          if (needsPlan()) {
+            if (isUntouched()) showWelcome();
+          } else if (!hadPlan && isUntouched()) {
+            // Plán pribudol na serveri, pripravený tréning sa zostaví podľa neho
+            workout = createDefaultWorkout();
+            saveWorkoutState();
+            renderWorkout();
+          }
+        }).catch(() => {});
+      }
+      window.addEventListener('online', autoSync);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        updateConnIndicator();
+        autoSync();
+      });
+
+      // Offline štart
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

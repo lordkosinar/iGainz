@@ -1,0 +1,19 @@
+{
+  "name": "igainz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Osobný tréningový denník pre iPhone s AI Koučom, na Cloudflare Workers a D1",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build-files.mjs > files.sql",
+    "db:local": "wrangler d1 execute igainz --local --file db/schema.sql",
+    "files:local": "npm run build && wrangler d1 execute igainz --local --file files.sql",
+    "dev": "npm run db:local && npm run files:local && wrangler dev",
+    "db:remote": "wrangler d1 execute igainz --remote --file db/schema.sql",
+    "files:remote": "npm run build && wrangler d1 execute igainz --remote --file files.sql",
+    "deploy": "npm test && wrangler deploy && npm run files:remote"
+  },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

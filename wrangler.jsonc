@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "app",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Vo vlastnej kópii projektu nahraď database_id tým, ktoré vypíše `wrangler d1 create igainz`
+  "d1_databases": [
+    { "binding": "DB", "database_name": "igainz", "database_id": "10c43d09-4f08-4e7e-876f-f7c55d3e76a7" }
+  ]
+}

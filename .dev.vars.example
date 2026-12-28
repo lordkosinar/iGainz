@@ -1,0 +1,2 @@
+# Skopíruj ako .dev.vars (do gitu sa neukladá). Bez kľúča appka funguje, len bez AI Kouča.
+OPENAI_API_KEY=
