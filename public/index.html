@@ -1221,6 +1221,9 @@
 
     <!-- TAB 1: WORKOUT -->
     <main id="tab-workout">
+      <button type="button" class="coach-box hidden" id="moveBanner" style="width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
+        <strong>iGainz má novú adresu.</strong> Ťukni sem a presuň si appku, nič nestratíš.
+      </button>
       <section class="card" id="workoutHeaderCard"></section>
       <div id="exerciseList"></div>
       <div id="workoutFooterActions">
@@ -1427,11 +1430,29 @@
     </div>
   </div>
 
+  <!-- Presun zo starej adresy (zobrazí sa len na workers.dev) -->
+  <div class="modal-backdrop" id="moveModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Presun na novú adresu</h3>
+        <button class="icon-btn bordered" data-close="moveModal">✕</button>
+      </div>
+      <p id="moveStatus" style="font-size:12.5px; color:var(--muted); margin:0 0 10px;"></p>
+      <ol style="font-size:14px; line-height:1.5; padding-left:20px; margin:0 0 14px;">
+        <li>Ťukni na <strong>Skopírovať prenos</strong>. Je v ňom tvoje prihlásenie, rozrobený tréning aj všetko neodoslané. Nikomu ho neposielaj.</li>
+        <li>V Safari otvor <strong>igainz.lordsonly.fans</strong> a cez Zdieľať ju pridaj na plochu.</li>
+        <li>Otvor novú ikonu z plochy, prenos vlož do políčka na kód a prihlás sa.</li>
+        <li>Keď v nej uvidíš svoj denník, starú ikonu zmaž.</li>
+      </ol>
+      <button class="btn btn-primary" id="moveCopyBtn">Skopírovať prenos</button>
+    </div>
+  </div>
+
   <!-- Prihlásenie a úvodný dotazník -->
   <div class="gate hidden" id="loginGate">
     <form class="gate-inner" id="loginForm">
       <h1 class="workout-title">iGainz</h1>
-      <p id="loginHint">Najprv si appku pridaj na plochu a otvor ju odtiaľ. Potom zadaj svoj osobný kód.</p>
+      <p id="loginHint">Najprv si appku pridaj na plochu a otvor ju odtiaľ. Potom zadaj svoj osobný kód alebo vlož prenos skopírovaný zo starej appky.</p>
       <input type="text" class="text-input" id="loginCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" />
       <p id="loginError" style="color:#fca5a5; min-height:20px;"></p>
       <button class="btn btn-primary" id="loginBtn" type="submit">Prihlásiť sa</button>
@@ -3941,14 +3962,72 @@
         Object.values(KEYS).forEach(k => window.localStorage.removeItem(k));
       }
 
+      // ---- Presun na novú adresu ----
+      // Úložisko prehliadača patrí adrese, preto sa to, čo je len v mobile, prenáša skopírovaným textom.
+      const MOVE_PREFIX = 'IGAINZ1.';
+      const onOldAddress = location.hostname.endsWith('.workers.dev');
+
+      function packMove() {
+        const data = { code, pending: localPending, workout, chat: chatMessages.slice(-30) };
+        if (store.get(KEYS.PLAN_DIRTY, false)) data.settings = me.settings;
+        const bytes = new TextEncoder().encode(JSON.stringify(data));
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return MOVE_PREFIX + btoa(bin);
+      }
+
+      function unpackMove(val) {
+        try {
+          const bin = atob(val.slice(MOVE_PREFIX.length).replace(/\s/g, ''));
+          const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+          if (!data.code || !Array.isArray(data.pending)) throw new Error();
+          return data;
+        } catch (e) {
+          throw new Error('Prenos nie je celý. Skopíruj ho v starej appke znova.');
+        }
+      }
+
+      // Volá sa až po overení kódu. Čo už v tomto mobile je, sa neprepíše.
+      function applyMove(data) {
+        localPending = localPending.concat(data.pending.filter(p => !localPending.some(x => x.id === p.id)));
+        if (!savePending()) throw new Error('V mobile nie je miesto, prenos sa neuložil. Starú appku zatiaľ nemaž.');
+        if (data.workout && (!workout || isUntouched())) { workout = data.workout; saveWorkoutState(); }
+        if (Array.isArray(data.chat) && chatMessages.length < 2) { chatMessages = data.chat; saveChatState(); renderChat(); }
+        if (data.settings) {
+          store.set(KEYS.PLAN_DIRTY, true);
+          setMe({ ...me, settings: data.settings });
+        }
+      }
+
+      function renderMoveStatus() {
+        document.getElementById('moveStatus').textContent = localPending.length
+          ? 'Neodoslané tréningy: ' + localPending.length + '. Prenesú sa spolu s prihlásením.'
+          : 'Všetky dokončené tréningy sú bezpečne uložené v databáze.';
+      }
+
+      document.getElementById('moveBanner').onclick = () => {
+        renderMoveStatus();
+        openModal('moveModal');
+        pushPlan();
+        if (localPending.length) syncPending().then(renderMoveStatus);
+      };
+      // iPhone dovolí kopírovať len priamo po ťuknutí, preto sa tu na nič nečaká
+      document.getElementById('moveCopyBtn').onclick = () => {
+        const text = packMove();
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Prenos skopírovaný ✓ Pokračuj krokom 2'), () => window.prompt('Skopíruj celý tento text:', text));
+      };
+
       document.getElementById('loginForm').onsubmit = async (e) => {
         e.preventDefault();
-        const val = document.getElementById('loginCode').value.trim();
+        let val = document.getElementById('loginCode').value.trim();
         const btn = document.getElementById('loginBtn');
         if (!val || btn.disabled) return;
         btn.disabled = true;
         document.getElementById('loginError').textContent = '';
         try {
+          const move = val.startsWith(MOVE_PREFIX) ? unpackMove(val) : null;
+          if (move) val = move.code;
           const user = (await api('GET', 'me', undefined, 20000, val)).user;
           if (me && me.id !== user.id) {
             if (localPending.length && !window.confirm('V mobile sú neodoslané tréningy iného používateľa. Naozaj ich chceš zahodiť?')) return;
@@ -3961,6 +4040,7 @@
           code = val;
           store.set(KEYS.CODE, code);
           setMe(user);
+          if (move) { applyMove(move); await pushPlan(); }
           document.getElementById('loginCode').value = '';
           if (localPending.length) await syncPending();
           // História musí byť v mobile skôr, než sa z nej navrhne prvý tréning
@@ -4126,6 +4206,7 @@
         if (!workout) { workout = createDefaultWorkout(); saveWorkoutState(); }
         document.getElementById('loginGate').classList.add('hidden');
         document.getElementById('welcomeGate').classList.add('hidden');
+        document.getElementById('moveBanner').classList.toggle('hidden', !onOldAddress);
         applyCoachSetting();
         updateConnIndicator();
         renderWorkout();

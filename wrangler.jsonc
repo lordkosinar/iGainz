@@ -3,7 +3,9 @@
   "name": "app",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  // Stará adresa ostáva zapnutá, kým si všetci nepresunú appku na novú
   "workers_dev": true,
+  "routes": [{ "pattern": "igainz.lordsonly.fans", "custom_domain": true }],
   "observability": { "enabled": true },
   // Vo vlastnej kópii projektu nahraď database_id tým, ktoré vypíše `wrangler d1 create igainz`
   "d1_databases": [

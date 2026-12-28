@@ -4,7 +4,7 @@
 
 Osobný tréningový denník do mobilu s AI Koučom. Otvorí sa z plochy iPhonu ako bežná appka, funguje aj bez signálu a každý tréning ukladá do vlastnej databázy na Cloudflare.
 
-**Appka beží na [app.igainz.workers.dev](https://app.igainz.workers.dev).** Je pre pár kamarátov, prihlasuje sa osobným kódom od správcu.
+**Appka beží na [igainz.lordsonly.fans](https://igainz.lordsonly.fans).** Je pre pár kamarátov, prihlasuje sa osobným kódom od správcu.
 
 | Tréning | História | Progres |
 |---|---|---|
@@ -79,11 +79,15 @@ npx wrangler login
 npm run deploy
 ```
 
-Príkaz spustí testy, nasadí Worker a nahrá súbory z `public/` do databázy.
+Príkaz spustí testy, nasadí Worker, pripojí k nemu doménu z `wrangler.jsonc` a nahrá súbory z `public/` do databázy. Účty, tréningy ani OpenAI kľúč nemení.
+
+### Stará adresa
+
+`app.igainz.workers.dev` používa ten istý Worker aj databázu a zatiaľ ostáva zapnutá. Prihlásenie, rozrobený tréning a neodoslané tréningy sú totiž uložené v mobile a patria k adrese. Appka na starej adrese preto ponúkne **Skopírovať prenos** a text z neho sa na novej adrese vloží namiesto kódu. Vypnúť ju (`"workers_dev": false`) sa dá, až keď sú presunutí všetci.
 
 ### Vlastná kópia
 
-1. `npx wrangler d1 create igainz` a vypísané `database_id` vlož do `wrangler.jsonc`.
+1. `npx wrangler d1 create igainz` a vypísané `database_id` vlož do `wrangler.jsonc`. Riadok `routes` zmaž alebo v ňom nastav vlastnú doménu.
 2. `npm run db:remote` vytvorí tabuľky.
 3. `npm run deploy` nasadí appku.
 4. `node scripts/create-admin.mjs "Tvoje meno" > admin.sql` a `npx wrangler d1 execute igainz --remote --file admin.sql` vytvoria správcu.
