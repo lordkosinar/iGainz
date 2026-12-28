@@ -1183,7 +1183,7 @@
           <div>
             <div class="brand-title-row">
               <span class="brand-name">iGainz</span>
-              <span class="pro-badge">PRO</span>
+              <span class="pro-badge" id="proBadge">PRO</span>
             </div>
             <div class="brand-sub">Osobný tréningový denník</div>
           </div>
@@ -1215,6 +1215,13 @@
       <button type="button" class="coach-box hidden" id="moveBanner" style="width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;">
         <strong>iGainz má novú adresu.</strong> Ťukni sem a presuň si appku, nič nestratíš.
       </button>
+      <div class="coach-box hidden" id="demoBanner">
+        <p><strong>Toto je demo s vymyslenými tréningami.</strong> Skúšaj čokoľvek, nič sa neodosiela a po zatvorení appky sa všetko zmaže. AI Kouč je len pre prihlásených.</p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="demoRandomBtn">Iný náhodný tréning</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="demoExitBtn">Ukončiť demo</button>
+        </div>
+      </div>
       <section class="card" id="workoutHeaderCard"></section>
       <div id="exerciseList"></div>
       <div id="workoutFooterActions">
@@ -1443,6 +1450,10 @@
       <input type="text" class="text-input" id="loginCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" />
       <p id="loginError" style="color:#fca5a5; min-height:20px;"></p>
       <button class="btn btn-primary" id="loginBtn" type="submit">Prihlásiť sa</button>
+      <div style="margin-top:26px; padding-top:18px; border-top:1px solid var(--border);">
+        <p style="margin:0 0 10px;"><strong style="color:var(--text);">Nemáš kód?</strong> Vyskúšaj si appku s náhodným tréningom. Bez prihlásenia a bez AI Kouča, nič sa nikam neodosiela.</p>
+        <button class="btn btn-secondary" id="demoBtn" type="button">Vyskúšať demo</button>
+      </div>
     </form>
   </div>
   <div class="gate hidden" id="welcomeGate">
@@ -1465,10 +1476,15 @@
       document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
       document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
 
+      // Demo má vlastné dočasné úložisko (sessionStorage), denník prihláseného v tom istom mobile sa ho nedotkne
+      const DEMO_FLAG = 'igainz_demo';
+      const demo = (() => { try { return window.sessionStorage.getItem(DEMO_FLAG) === '1'; } catch (e) { return false; } })();
+      const storage = () => (demo ? window.sessionStorage : window.localStorage);
+
       const store = {
         get(key, fallback) {
           try {
-            const raw = window.localStorage.getItem(key);
+            const raw = storage().getItem(key);
             return raw ? JSON.parse(raw) : fallback;
           } catch (e) {
             return fallback;
@@ -1476,7 +1492,7 @@
         },
         set(key, val) {
           try {
-            window.localStorage.setItem(key, JSON.stringify(val));
+            storage().setItem(key, JSON.stringify(val));
             return true;
           } catch (e) {
             return false;
@@ -1789,7 +1805,7 @@
       }
 
       function buildWorkout(opts) {
-        const plan = focusPlan(opts.focus, opts.shoulders, opts.knee);
+        const plan = opts.plan || focusPlan(opts.focus, opts.shoulders, opts.knee);
         const setsCount = opts.deload ? 2 : 3;
         const badges = [];
         if (opts.shoulders) badges.push('Šetrenie ramien');
@@ -1936,6 +1952,7 @@
 
       // Jediné miesto, cez ktoré ide komunikácia so serverom (s časovým limitom)
       async function api(method, path, body, timeoutMs, withCode) {
+        if (demo) return demoApi(method, path, body);
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs || 20000);
         const usedCode = withCode || code;
@@ -2907,7 +2924,7 @@
           plan: '3×12',
           targetWeight: weight,
           rir: 'RIR 2',
-          lastInfo: 'Vlastný cvik (AI ho rozpozná v denníku)',
+          lastInfo: demo ? 'Vlastný cvik' : 'Vlastný cvik (AI ho rozpozná v denníku)',
           note: '',
           step: 2.5,
           sets: makeSets(3, weight, 12)
@@ -3913,7 +3930,7 @@
           toggle('shoulders', 'Ramená', 'Generátor vynechá tlaky a izolácie ramien', s.shoulders) +
           toggle('knee', 'Koleno', 'Generátor zníži váhy na nohách', s.knee) +
           '<label class="field-label">AI Kouč</label>' +
-          toggle('coach', 'Zapnúť AI Kouča', 'Skladá tréningy, radí v chate a po tréningu hodnotí progres. Tvoje tréningy a poznámky sa na to posielajú do OpenAI. Po vypnutí sa AI v appke nepoužije.', s.coach);
+          (demo ? '<p style="font-size:12.5px; color:var(--muted); margin:0;">V deme je vypnutý, používať ho môžu len prihlásení.</p>' : toggle('coach', 'Zapnúť AI Kouča', 'Skladá tréningy, radí v chate a po tréningu hodnotí progres. Tvoje tréningy a poznámky sa na to posielajú do OpenAI. Po vypnutí sa AI v appke nepoužije.', s.coach));
       }
 
       function readProfile(wrap) {
@@ -3938,7 +3955,7 @@
       }
 
       function clearLocal() {
-        Object.values(KEYS).forEach(k => window.localStorage.removeItem(k));
+        Object.values(KEYS).forEach(k => storage().removeItem(k));
       }
 
       // ---- Presun na novú adresu ----
@@ -4050,11 +4067,11 @@
 
       function openSettings() {
         document.getElementById('setName').textContent = me.name;
-        document.getElementById('connStatusBox').textContent = localPending.length
+        document.getElementById('connStatusBox').textContent = demo ? 'Zmeny platia len do zatvorenia dema.' : localPending.length
           ? 'Na odoslanie čaká: ' + localPending.length
           : (logCache.updatedAt ? 'Všetko uložené · ' + logCache.updatedAt : '');
         mountProfile(document.getElementById('settingsProfile'));
-        document.getElementById('deleteMeBtn').classList.toggle('hidden', me.admin);
+        document.getElementById('deleteMeBtn').classList.toggle('hidden', me.admin || demo);
         document.getElementById('adminBox').classList.toggle('hidden', !me.admin);
         document.getElementById('newCodeBox').classList.add('hidden');
         openModal('settingsModal');
@@ -4100,6 +4117,7 @@
       };
 
       document.getElementById('logoutBtn').onclick = () => {
+        if (demo) { exitDemo(); return; }
         const msg = localPending.length
           ? 'Neodoslané tréningy: ' + localPending.length + '. Odhlásením o ne prídeš.\n\nNaozaj sa odhlásiť?'
           : 'Odhlásiť sa? Denník ostane uložený a po zadaní kódu sa vráti.';
@@ -4180,18 +4198,109 @@
         showToast('Predvolený dnešný tréning obnovený');
       };
 
+      // ---- Demo bez prihlásenia ----
+      // Beží celé v mobile: namiesto servera odpovedá demoApi, takže AI ani databáza sa z neho nedajú zavolať.
+      async function demoApi(method, path, body) {
+        if (path === 'workouts' && method === 'GET') return { workouts: logCache.workouts };
+        if (path.startsWith('workouts/') && method === 'PUT') return {};
+        if (path === 'me' && method === 'GET') return { user: me };
+        if (path === 'settings' && method === 'PUT') return { user: { ...me, settings: { ...me.settings, ...body, coach: false } } };
+        throw new Error('v deme to nie je dostupné');
+      }
+
+      const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      // Náhodné cviky pre partie. Vyberá len zo začiatku databázy, kde sú tie vhodné pre začiatočníka.
+      function randomExercises(muscles, protectShoulders) {
+        const allowed = g => EXERCISE_LIBRARY.filter(x => x.group === g && !x.assisted && !(protectShoulders && x.shoulderRisk)).slice(0, 8);
+        const groups = Object.keys(MUSCLES).filter(g => muscles.includes(g) && allowed(g).length);
+        const quota = exerciseQuota(groups);
+        return groups.flatMap(g => {
+          const pool = allowed(g);
+          const picked = [];
+          while (picked.length < quota[g] && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].name);
+          return picked;
+        });
+      }
+
+      // Vymyslený človek: náhodný plán a tri kolá tréningov, aby bolo čo vidieť v Histórii a Progrese
+      function seedDemo() {
+        const days = pickRandom([2, 3, 4]);
+        const plan = suggestedPlan(days).map(f => ({ name: autoFocusName(f.muscles), muscles: f.muscles, exercises: randomExercises(f.muscles) }));
+        const first = Math.floor(Math.random() * days);
+        const total = days * 3;
+        const workouts = [];
+        for (let i = 0; i < total; i++) {
+          const focus = plan[(first + i) % days];
+          const round = Math.floor(i / days);
+          workouts.push({
+            id: 'demo_' + i, rev: 'demo', title: focus.name, intensity: INTENSITY.normal,
+            date: toIsoDate(addDays(new Date(), -2 * (total - i))),
+            exercises: focus.exercises.map(name => {
+              const x = libItem(name);
+              const weight = x.lastWeight && round === 2 ? x.lastWeight + x.step : x.lastWeight;
+              const reps = x.timed ? 30 + 5 * round : x.lastWeight ? [10, 15, 10][round] : 10 + 2 * round;
+              const lastSet = reps - Math.floor(Math.random() * 3);
+              return { name, plan: '3×' + reps, weight: weight + ' kg', reps: [reps, reps, lastSet].join(' / '), note: '' };
+            })
+          });
+        }
+        code = 'demo';
+        store.set(KEYS.CODE, code);
+        setMe({ id: 'demo', name: 'Demo', admin: false, coachReady: false, settings: { days, plan, shoulders: false, knee: false, coach: false, consentAt: 'demo' } });
+        logCache = { updatedAt: null, workouts };
+        store.set(KEYS.LOG_CACHE, logCache);
+      }
+
+      function exitDemo() {
+        if (!window.confirm('Ukončiť demo? Všetko, čo si v ňom skúšal, sa zmaže.')) return;
+        clearLocal();
+        window.sessionStorage.removeItem(DEMO_FLAG);
+        window.location.reload();
+      }
+
+      document.getElementById('demoBtn').onclick = () => {
+        try {
+          window.sessionStorage.setItem(DEMO_FLAG, '1');
+        } catch (e) {
+          showLogin('Demo potrebuje úložisko prehliadača, v tomto režime je vypnuté.');
+          return;
+        }
+        window.location.reload();
+      };
+      document.getElementById('demoExitBtn').onclick = exitDemo;
+      document.getElementById('demoRandomBtn').onclick = () => {
+        if (!workout.locked && getWorkoutStats().doneSets > 0 && !window.confirm('Máš rozcvičený tréning. Nahradiť ho novým?')) return;
+        const s = me.settings;
+        const options = userPlan().map(f => ({ title: f.name, names: randomExercises(f.muscles, s.shoulders), dropped: [], skipped: [] })).filter(p => p.names.length);
+        if (!options.length) { showToast('Pri šetrení ramien v pláne nezostal žiadny cvik'); return; }
+        const others = options.filter(p => p.title !== workout.title);
+        openNoteEx = null;
+        workout = buildWorkout({ plan: pickRandom(others.length ? others : options), shoulders: s.shoulders, knee: s.knee, deload: false, date: formatDateObj(nextWorkoutDate()) });
+        saveWorkoutState();
+        renderWorkout();
+        showToast('Nový náhodný tréning je pripravený');
+      };
+
       // Init
       function startApp() {
         if (!workout) { workout = createDefaultWorkout(); saveWorkoutState(); }
         document.getElementById('loginGate').classList.add('hidden');
         document.getElementById('welcomeGate').classList.add('hidden');
-        document.getElementById('moveBanner').classList.toggle('hidden', !onOldAddress);
+        document.getElementById('moveBanner').classList.toggle('hidden', !onOldAddress || demo);
         applyCoachSetting();
         updateConnIndicator();
         renderWorkout();
-        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        if (!demo && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       }
 
+      if (demo) {
+        document.getElementById('proBadge').textContent = 'DEMO';
+        document.getElementById('demoBanner').classList.remove('hidden');
+        document.getElementById('logoutBtn').textContent = 'Ukončiť demo';
+        document.querySelector('#customExMuscle option[value="AUTO"]').textContent = 'Partia: Auto';
+        if (!me) seedDemo();
+      }
       if (!code || !me) {
         showLogin();
       } else if (!me.settings.consentAt) {

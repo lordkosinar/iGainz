@@ -18,6 +18,7 @@ _Snímky sú z lokálnej kópie s vymyslenými údajmi._
 - **Návrh ďalšieho tréningu.** Cviky sa opakujú, aby bol progres merateľný, a váhy sa odvíjajú od toho, čo si naposledy odcvičil.
 - **AI Kouč.** Zostaví tréning, v chate vymení cvik aj počas cvičenia a po tréningu ho vyhodnotí. Je dobrovoľný. Keď je vypnutý alebo nedostupný, tréning zostaví appka podľa pevných pravidiel.
 - **Offline.** Tréning sa najprv uloží v mobile a odošle sa, keď je signál. Opakované odoslanie ho nezdvojí.
+- **Demo bez kódu.** Kto nemá kód, vyskúša si appku s náhodným tréningom. Demo beží celé v prehliadači, nič neodosiela, AI Kouč je v ňom vypnutý a po zatvorení sa zmaže.
 - **Oddelené denníky.** Každý vidí len svoje tréningy, môže si ich stiahnuť alebo účet zmazať.
 
 ## Ako je to postavené
